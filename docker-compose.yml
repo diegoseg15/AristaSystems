@@ -1,0 +1,150 @@
+name: webaristasystems
+
+# Red compartida por todos los servicios (nombre explícito para DNS estable).
+networks:
+  app-network:
+    name: webaristasystems_app-network
+    driver: bridge
+
+services:
+  # ---------------------------------------------------------------------------
+  # Backend NestJS: HTTP :3000 + microservicio TCP nativo :3001
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: webaristasystems/backend:latest
+    container_name: webaristasystems-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000" # HTTP /api
+      - "3001:3001" # Transport.TCP (@nestjs/microservices)
+    environment:
+      NODE_ENV: production
+      HTTP_PORT: 3000
+      TCP_PORT: 3001
+      TCP_HOST: 0.0.0.0
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-appuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-apppass}
+      POSTGRES_DB: ${POSTGRES_DB:-appdb}
+      MONGODB_URI: "mongodb://${MONGO_USER:-root}:${MONGO_PASSWORD:-example}@mongodb:27017/${MONGO_DB:-nodedb}?authSource=admin"
+    networks:
+      - app-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # Frontend Vite + React servido por Nginx en el puerto 80.
+  # El build se define en línea para no añadir archivos dentro de ./frontend/.
+  # Nginx reenvía /api/* a backend:3000 (mismo contrato que el proxy de Vite).
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile_inline: |
+        FROM node:20-alpine AS builder
+        WORKDIR /app
+        COPY package.json package-lock.json ./
+        COPY . .
+        RUN rm -rf node_modules dist && npm ci --no-audit --no-fund && npm run build
+
+        FROM nginx:1.27-alpine AS runtime
+        RUN printf '%s\n' \
+            'server {' \
+            '    listen 80;' \
+            '    server_name _;' \
+            '    root /usr/share/nginx/html;' \
+            '    index index.html;' \
+            '    location / {' \
+            '        try_files $$uri $$uri/ /index.html;' \
+            '    }' \
+            '    location /api/ {' \
+            '        # DNS embebido de Docker + upstream en variable: nginx arranca' \
+            '        # aunque el backend todavía no esté disponible (responde 502).' \
+            '        resolver 127.0.0.11 valid=10s ipv6=off;' \
+            '        set $$backend_upstream http://backend:3000;' \
+            '        proxy_pass $$backend_upstream$$request_uri;' \
+            '        proxy_http_version 1.1;' \
+            '        proxy_set_header Host $$host;' \
+            '        proxy_set_header X-Real-IP $$remote_addr;' \
+            '        proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;' \
+            '        proxy_set_header X-Forwarded-Proto $$scheme;' \
+            '    }' \
+            '}' > /etc/nginx/conf.d/default.conf
+        COPY --from=builder /app/dist /usr/share/nginx/html
+        EXPOSE 80
+        CMD ["nginx", "-g", "daemon off;"]
+    image: webaristasystems/frontend:latest
+    container_name: webaristasystems-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    networks:
+      - app-network
+    depends_on:
+      - backend
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:15-alpine
+    container_name: webaristasystems-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-appuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-apppass}
+      POSTGRES_DB: ${POSTGRES_DB:-appdb}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # MongoDB
+  # ---------------------------------------------------------------------------
+  mongodb:
+    image: mongo:7-jammy
+    container_name: webaristasystems-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-example}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-nodedb}
+    volumes:
+      - mongodb_data:/data/db
+    ports:
+      - "27017:27017"
+    networks:
+      - app-network
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mongosh --quiet --username \"$$MONGO_INITDB_ROOT_USERNAME\" --password \"$$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval \"db.adminCommand('ping').ok\" || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+# Volúmenes nombrados para persistencia de datos
+volumes:
+  postgres_data:
+    name: webaristasystems_postgres_data
+  mongodb_data:
+    name: webaristasystems_mongodb_data
