@@ -387,6 +387,161 @@ const COMPONENT_CSS = `
   opacity: 0;
 }
 
+/* ---------- Secciones que se revelan al hacer scroll ---------- */
+
+.hero__sections {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: clamp(3rem, 8vh, 6rem);
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid rgba(249, 249, 249, 0.16);
+}
+
+.hero__reveal {
+  opacity: 0;
+}
+
+.hero__sections-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.hero__sections-title {
+  max-width: 24ch;
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--brand-white);
+}
+
+.hero__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.hero__section-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  overflow: hidden;
+  border: 1px solid rgba(249, 249, 249, 0.14);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(249, 249, 249, 0.05), rgba(0, 0, 0, 0) 62%);
+  transition: border-color 240ms var(--ease-out);
+}
+
+.hero__section-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(80% 60% at 50% 0%, rgba(235, 80, 2, 0.16), rgba(235, 80, 2, 0) 70%);
+  opacity: 0;
+  transition: opacity 240ms var(--ease-out);
+  pointer-events: none;
+}
+
+/* El brillo vive en ::after; el contenido se pinta por encima. */
+.hero__section-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hero__section-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  background: rgba(235, 80, 2, 0.12);
+  color: var(--brand-orange);
+}
+
+.hero__section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--brand-white);
+}
+
+.hero__section-mark {
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  color: var(--brand-gray);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__section-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: rgba(249, 249, 249, 0.72);
+}
+
+.hero__stack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding-top: clamp(0.5rem, 1.5vw, 1rem);
+  border-top: 1px solid rgba(249, 249, 249, 0.1);
+}
+
+.hero__stack-label {
+  margin: 0;
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--brand-gray);
+}
+
+.hero__stack-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero__stack-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: rgba(249, 249, 249, 0.72);
+}
+
+.hero__stack-item::before {
+  content: '';
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 50%;
+  background: var(--brand-orange);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero__section-card:hover {
+    border-color: rgba(235, 80, 2, 0.5);
+  }
+
+  .hero__section-card:hover::after {
+    opacity: 1;
+  }
+}
+
 @media (max-width: 960px) {
   .hero__media--laptop {
     aspect-ratio: 16 / 10;
@@ -411,6 +566,10 @@ const COMPONENT_CSS = `
   .hero__below-columns {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .hero__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -424,7 +583,8 @@ const COMPONENT_CSS = `
   .hero__below-index-item,
   .hero__below-title,
   .hero__below-column,
-  .hero__below-socials {
+  .hero__below-socials,
+  .hero__reveal {
     opacity: 1;
   }
 
@@ -498,6 +658,67 @@ function ArrowIcon() {
     </svg>
   )
 }
+
+function LayoutIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M3.5 9.5h17M9 9.5v10" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  )
+}
+
+function LayersIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <path
+        d="M12 3.6 20 7.8l-8 4.2-8-4.2 8-4.2Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M4 12.2l8 4.2 8-4.2M4 16.4l8 4.2 8-4.2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function GaugeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <path d="M4 17a8 8 0 1 1 16 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M12 17l4.2-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="12" cy="17" r="1.3" fill="currentColor" />
+    </svg>
+  )
+}
+
+const STACK = ['React', 'TypeScript', 'Vite', 'Node', 'SQL', 'CI/CD'] as const
+
+const SECTIONS = [
+  {
+    mark: '01',
+    title: 'Interfaces',
+    text: 'Flujos que se entienden sin manual: jerarquía clara, estados previstos y respuesta al primer toque.',
+    icon: LayoutIcon,
+  },
+  {
+    mark: '02',
+    title: 'Sistemas',
+    text: 'Tokens, componentes y contratos tipados. Una base compartida que crece con el equipo sin duplicar decisiones.',
+    icon: LayersIcon,
+  },
+  {
+    mark: '03',
+    title: 'Rendimiento',
+    text: 'Presupuestos de carga, consultas medidas y código que aguanta el tráfico antes de que aparezca el problema.',
+    icon: GaugeIcon,
+  },
+] as const
 
 function Laptop() {
   return (
@@ -679,7 +900,40 @@ function HeroBrand() {
       }),
     ]
 
+    /*
+     * Las secciones de scroll se revelan cuando entran en el viewport. Se
+     * desobservan tras animarse para que el reveal ocurra una sola vez.
+     */
+    const revealOrder = new Map<HTMLElement, number>()
+    pick('.hero__reveal').forEach((target, index) => revealOrder.set(target, index))
+
+    const reveals: ReturnType<typeof animate>[] = []
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+
+          const target = entry.target as HTMLElement
+          revealObserver.unobserve(target)
+          reveals.push(
+            animate(target, {
+              opacity: [0, 1],
+              translateY: [24, 0],
+              duration: 520,
+              ease: 'outQuad',
+              delay: (revealOrder.get(target) ?? 0) * 80,
+            }),
+          )
+        })
+      },
+      { threshold: 0.18, rootMargin: '0px 0px -40px 0px' },
+    )
+
+    revealOrder.forEach((_index, target) => revealObserver.observe(target))
+
     return () => {
+      revealObserver.disconnect()
+      reveals.forEach((animation) => animation.revert())
       animations.forEach((animation) => animation.revert())
     }
   }, [])
@@ -787,7 +1041,7 @@ function HeroBrand() {
               <h3 className="hero__below-column-title">Producto</h3>
               <p className="hero__below-column-text">
                 Del brief al deploy: definimos el alcance, dibujamos el flujo y lo llevamos a
-                producción sin capas de más.
+                producción sin capas de más ni decisiones sin dueño.
               </p>
             </article>
 
@@ -795,7 +1049,7 @@ function HeroBrand() {
               <h3 className="hero__below-column-title">Sistemas</h3>
               <p className="hero__below-column-text">
                 Tokens, componentes y contratos tipados. Una base que escala con el equipo y no
-                contra él.
+                contra él, con cada patrón documentado en el código.
               </p>
             </article>
           </div>
@@ -807,6 +1061,39 @@ function HeroBrand() {
         </div>
 
         <SocialRail className="hero__below-socials" />
+      </section>
+
+      <section className="hero__sections" aria-label="Método de trabajo">
+        <div className="hero__sections-head hero__reveal">
+          <p className="hero__below-eyebrow">AristaSystems — Método</p>
+          <h2 className="hero__sections-title">Menos superficie. Más producto.</h2>
+        </div>
+
+        <div className="hero__cards">
+          {SECTIONS.map(({ mark, title, text, icon: Icon }) => (
+            <article key={mark} className="hero__section-card hero__reveal">
+              <span className="hero__section-icon">
+                <Icon />
+              </span>
+              <h3 className="hero__section-title">
+                {title}
+                <span className="hero__section-mark">{mark}</span>
+              </h3>
+              <p className="hero__section-text">{text}</p>
+            </article>
+          ))}
+        </div>
+
+        <div className="hero__stack hero__reveal">
+          <p className="hero__stack-label">Stack</p>
+          <ul className="hero__stack-list">
+            {STACK.map((item) => (
+              <li key={item} className="hero__stack-item">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     </main>
   )
