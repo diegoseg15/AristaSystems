@@ -160,6 +160,7 @@ const COMPONENT_CSS = `
   --hero-pad: clamp(1.25rem, 3vw, 2.5rem);
   --morph: 0;
   --swing: 0;
+  --travel: 0;
   gap: 0;
 }
 
@@ -220,11 +221,22 @@ const COMPONENT_CSS = `
 
 .hero__stage {
   position: relative;
+  z-index: 2;
   justify-self: end;
   width: min(100%, 34rem);
   aspect-ratio: 1 / 0.96;
   margin: 0;
-  transform: translate3d(calc(var(--morph) * -17vw), calc(var(--morph) * -1vh), 0)
+  pointer-events: none;
+  /*
+   * Al final del morph el dispositivo viaja al costado izquierdo del panel de
+   * proceso. El desplazamiento lo mide el efecto de scroll (--stage-shift-*)
+   * para igualar el borde del celular con la esquina del panel.
+   */
+  transform: translate3d(
+      calc(var(--travel) * var(--stage-shift-x, 0px)),
+      calc(var(--travel) * var(--stage-shift-y, 0px)),
+      0
+    )
     scale(calc(1 - var(--morph) * 0.05));
   transform-origin: 50% 50%;
 }
@@ -853,6 +865,18 @@ const COMPONENT_CSS = `
   width: 100%;
   max-width: 78rem;
   margin-inline: auto;
+}
+
+/*
+ * Cuando el celular queda a la izquierda del panel de proceso, el contenido
+ * cede el ancho que ocupa el dispositivo (--device-clearance, medida por JS).
+ */
+#proceso .hero__band-inner {
+  transition: padding-left 360ms var(--ease-out);
+}
+
+.hero--device-left #proceso .hero__band-inner {
+  padding-left: var(--device-clearance, 0px);
 }
 
 .hero__band--dark {
@@ -1931,25 +1955,74 @@ function HeroBrand() {
     /*
      * Progreso de la transformación: --morph recorre 0 -> 1 durante la primera
      * pantalla de scroll y --swing vale 0 en los extremos y 1 a mitad, para que
-     * las piezas se separen y vuelvan a encajar. Solo escritorio.
+     * las piezas se separen y vuelvan a encajar. --travel retrasa el viaje al
+     * panel para que empiece cuando el formato ya es vertical. Solo escritorio.
      */
     let frame = 0
     const desktop = window.matchMedia('(min-width: 961px)')
+    const stage = root.querySelector<HTMLElement>('.hero__stage')
+    const processInner = root.querySelector<HTMLElement>('#proceso .hero__band-inner')
+
+    /*
+     * Punto de llegada del celular: con --morph a 0 el escenario está sin
+     * transformar, así que su caja y la del panel dan el desplazamiento exacto
+     * que alinea el borde del teléfono con la esquina del proceso.
+     */
+    const measure = () => {
+      if (!desktop.matches || !stage || !processInner) {
+        root.style.removeProperty('--stage-shift-x')
+        root.style.removeProperty('--stage-shift-y')
+        root.style.removeProperty('--device-clearance')
+        return
+      }
+
+      const previousMorph = morphTarget.style.getPropertyValue('--morph')
+      const previousTravel = morphTarget.style.getPropertyValue('--travel')
+      morphTarget.style.setProperty('--morph', '0')
+      morphTarget.style.setProperty('--travel', '0')
+
+      const stageRect = stage.getBoundingClientRect()
+      const bandRect = processInner.getBoundingClientRect()
+
+      if (previousMorph) morphTarget.style.setProperty('--morph', previousMorph)
+      else morphTarget.style.removeProperty('--morph')
+
+      if (previousTravel) morphTarget.style.setProperty('--travel', previousTravel)
+      else morphTarget.style.removeProperty('--travel')
+
+      const pad = parseFloat(getComputedStyle(root).paddingLeft) || 0
+      const scale = 0.95
+      const phoneWidth = stageRect.width * 0.34 * scale
+      const phoneLeft = stageRect.left + stageRect.width * 0.5 - phoneWidth / 2
+      const phoneTop = stageRect.top + stageRect.height * (0.5 - 0.34 * scale)
+
+      root.style.setProperty('--stage-shift-x', `${(pad - phoneLeft).toFixed(1)}px`)
+      root.style.setProperty('--stage-shift-y', `${(bandRect.top - phoneTop).toFixed(1)}px`)
+      root.style.setProperty(
+        '--device-clearance',
+        `${Math.max(0, pad + phoneWidth + 32 - bandRect.left).toFixed(1)}px`,
+      )
+    }
 
     const applyMorph = () => {
       frame = 0
 
       if (!desktop.matches) {
         morphTarget.style.removeProperty('--morph')
+        morphTarget.style.removeProperty('--travel')
         morphTarget.style.removeProperty('--swing')
+        root.classList.remove('hero--device-left')
         return
       }
 
       const span = window.innerHeight * 0.24
       const progress = Math.min(1, Math.max(0, (window.scrollY - 24) / span))
+      const travel = Math.min(1, Math.max(0, (progress - 0.45) / 0.55))
 
       morphTarget.style.setProperty('--morph', progress.toFixed(3))
+      morphTarget.style.setProperty('--travel', travel.toFixed(3))
       morphTarget.style.setProperty('--swing', Math.sin(progress * Math.PI).toFixed(3))
+      root.classList.toggle('hero--device-left', progress >= 0.92)
     }
 
     const onScroll = () => {
@@ -1957,19 +2030,30 @@ function HeroBrand() {
       frame = window.requestAnimationFrame(applyMorph)
     }
 
+    const onResize = () => {
+      measure()
+      onScroll()
+    }
+
+    measure()
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    window.addEventListener('resize', onResize)
 
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
       if (frame) window.cancelAnimationFrame(frame)
       revealObserver.disconnect()
       reveals.forEach((animation) => animation.revert())
       animations.forEach((animation) => animation.revert())
       root.classList.remove('hero--motion')
+      root.classList.remove('hero--device-left')
+      root.style.removeProperty('--stage-shift-x')
+      root.style.removeProperty('--stage-shift-y')
+      root.style.removeProperty('--device-clearance')
       morphTarget.style.removeProperty('--morph')
+      morphTarget.style.removeProperty('--travel')
       morphTarget.style.removeProperty('--swing')
     }
   }, [])
