@@ -144,14 +144,18 @@ const FAQ = [
  * Estilos del componente. Se inyectan aquí porque el alcance de este cambio es
  * únicamente este archivo; la base de la página vive en App.css.
  *
- * El "transformador" (laptop -> celular) no usa keyframes ni JS por frame:
- * las piezas leen dos variables que escribe el efecto de scroll.
- *   --morph : 0 = laptop abierta, 1 = celular.
- *   --swing : 0 en los extremos, 1 a mitad del recorrido; despega las piezas
- *             para que la transformación se lea como un mecanismo.
- * Solo se interpolan width/height/top de tres marcos (el ancho con curva de
- * entrada, para que el contenido cambie ya en formato vertical) y
- * transform/opacity del resto: el subárbol tiene menos de cuarenta nodos.
+ * El "transformador" recorre cinco etapas con el scroll, sin keyframes:
+ * las piezas leen variables que escribe el efecto de scroll.
+ *   Etapa 1 Laptop          --morph 0
+ *   Etapa 2 Despiece        0    -> 0.25   (--s1) las piezas se separan
+ *   Etapa 3 Transformación  0.25 -> 0.75   (--s2) giran y se reacomodan
+ *   Etapa 4 Ensamblaje      0.75 -> 0.95   (--s3) encajan en el celular
+ *   Etapa 5 Celular         --morph 1
+ *   --morph  : progreso global, para el copy y el viaje al panel.
+ *   --tumble : campana de --s2; da el giro máximo a mitad del recorrido.
+ *   --travel : 0 -> 1 para el desplazamiento final al panel de proceso.
+ * Cada variable llega ya suavizada desde JS (smoothstep); el CSS solo
+ * interpola width/height/top de tres marcos y transform/opacity del resto.
  */
 const COMPONENT_CSS = `
 /* ---------- Página ---------- */
@@ -159,7 +163,10 @@ const COMPONENT_CSS = `
 .hero {
   --hero-pad: clamp(1.25rem, 3vw, 2.5rem);
   --morph: 0;
-  --swing: 0;
+  --s1: 0;
+  --s2: 0;
+  --s3: 0;
+  --tumble: 0;
   --travel: 0;
   gap: 0;
 }
@@ -250,8 +257,8 @@ const COMPONENT_CSS = `
 .rig {
   position: absolute;
   inset: 0;
-  /* Curva de entrada: el ancho se cierra antes de que la pantalla cambie. */
-  --morph-ease: calc(2 * var(--morph) - var(--morph) * var(--morph));
+  perspective: 1400px;
+  transform: rotate(calc(var(--tumble) * 2deg));
 }
 
 /* --- Tapa / pantalla --- */
@@ -259,20 +266,22 @@ const COMPONENT_CSS = `
 .rig__lid-wrap {
   position: absolute;
   left: 50%;
-  top: calc(13% + var(--morph) * 3%);
-  width: calc(84% - var(--morph-ease) * 50%);
-  height: calc(55% + var(--morph) * 17%);
+  top: calc(13% - var(--s1) * 5% + var(--s2) * 6% + var(--s3) * 2%);
+  width: calc(84% + var(--s1) * 4% - var(--s2) * 40% - var(--s3) * 14%);
+  height: calc(55% + var(--s1) * 5% + var(--s2) * 14% - var(--s3) * 2%);
   perspective: 1200px;
-  transform: translate(-50%, calc(var(--swing) * -1.5%)) rotate(calc(var(--swing) * -2.5deg));
+  transform: translate(-50%, calc(var(--s1) * -10% + var(--s2) * 2%))
+    rotate(calc(var(--s1) * -3deg + var(--tumble) * 10deg))
+    rotateY(calc(var(--tumble) * 20deg));
 }
 
 .rig__lid {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 2.6%;
+  padding: calc(2.6% - var(--s2) * 1.8%);
   border: 1px solid rgba(249, 249, 249, 0.22);
-  border-radius: calc(12px + var(--morph) * 4px);
+  border-radius: calc(var(--radius-sm) + var(--s3) * 4px);
   background: var(--brand-black);
   box-shadow: 0 22px 38px -26px rgba(0, 0, 0, 0.95);
   transform-origin: 50% 100%;
@@ -280,11 +289,11 @@ const COMPONENT_CSS = `
 
 .rig__cam {
   position: absolute;
-  top: calc(2.4% - var(--morph) * 1%);
+  top: calc(2.4% - var(--s2) * 1.6%);
   left: 50%;
   z-index: 2;
-  width: calc(0.3rem + var(--morph) * 26%);
-  height: calc(0.3rem + var(--morph) * 0.85rem);
+  width: calc(0.3rem + var(--s3) * 28%);
+  height: 0.3rem;
   border-radius: 999px;
   background: var(--brand-black);
   box-shadow: 0 0 0 1px rgba(249, 249, 249, 0.2);
@@ -296,7 +305,7 @@ const COMPONENT_CSS = `
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: calc(var(--radius-sm) + var(--s3) * 4px);
   background: var(--brand-black);
   isolation: isolate;
 }
@@ -306,35 +315,35 @@ const COMPONENT_CSS = `
 .rig__hinge {
   position: absolute;
   left: 50%;
-  top: calc(68% + var(--morph) * 10%);
-  width: calc(78% - var(--morph-ease) * 48%);
+  top: calc(68% + var(--s2) * 10%);
+  width: calc(78% - var(--s1) * 6% - var(--s2) * 40%);
   height: 0.25rem;
   border-radius: 999px;
   background: rgba(249, 249, 249, 0.24);
-  opacity: clamp(0, calc(1 - var(--swing) * 2.4), 1);
-  transform: translateX(-50%) scaleY(calc(1 - var(--morph)));
+  opacity: clamp(0, calc(var(--s1) * 2.2 - var(--s2) * 2.2), 1);
+  transform: translateX(-50%) scaleY(clamp(0.2, calc(0.4 + var(--s1) * 0.6 - var(--s2)), 1));
 }
 
 .rig__deck-wrap {
   position: absolute;
   left: 50%;
-  top: calc(68.5% + var(--morph) * 9.5%);
-  width: calc(96% - var(--morph-ease) * 66%);
-  height: calc(13% - var(--morph-ease) * 10.2%);
-  transform: translate(-50%, calc(var(--swing) * 1.5%)) rotate(calc(var(--swing) * 2.5deg));
+  top: calc(68.5% + var(--s1) * 4% + var(--s2) * 9%);
+  width: calc(96% - var(--s1) * 4% - var(--s2) * 56%);
+  height: calc(13% - var(--s1) * 1% - var(--s2) * 9%);
+  transform: translate(-50%, calc(var(--s1) * 45%))
+    rotate(calc(var(--s1) * 3deg - var(--tumble) * 16deg));
 }
 
 .rig__deck {
   position: relative;
   width: 100%;
   height: 100%;
-  overflow: hidden;
   border: 1px solid rgba(249, 249, 249, 0.16);
-  border-radius: calc(var(--morph) * 16px) calc(var(--morph) * 16px) var(--radius-md)
+  border-radius: calc(var(--s2) * 12px) calc(var(--s2) * 12px) var(--radius-md)
     var(--radius-md);
   background: var(--brand-black);
   box-shadow: 0 24px 32px -26px rgba(0, 0, 0, 0.95);
-  opacity: clamp(0, calc(1 - (var(--morph) - 0.32) * 3), 1);
+  opacity: clamp(0, calc(1 - var(--s3) * 2), 1);
 }
 
 .rig__keys {
@@ -347,7 +356,8 @@ const COMPONENT_CSS = `
   background-image:
     repeating-linear-gradient(90deg, rgba(249, 249, 249, 0.16) 0 0.5rem, transparent 0.5rem 0.85rem),
     repeating-linear-gradient(0deg, rgba(249, 249, 249, 0.1) 0 0.25rem, transparent 0.25rem 0.55rem);
-  opacity: clamp(0, calc(1 - var(--morph) * 4), 1);
+  opacity: clamp(0, calc(1 - var(--s1) * 0.15 - var(--s2) * 1.8), 1);
+  transform: translateY(calc(var(--s1) * 150% + var(--s2) * 40%)) rotate(calc(var(--s1) * 3deg));
 }
 
 .rig__pad {
@@ -358,19 +368,22 @@ const COMPONENT_CSS = `
   height: 26%;
   border: 1px solid rgba(249, 249, 249, 0.24);
   border-radius: var(--radius-sm);
-  transform: translateX(-50%);
-  opacity: clamp(0, calc(1 - var(--morph) * 4), 1);
+  opacity: clamp(0, calc(1 - var(--s2) * 1.8), 1);
+  transform: translateX(calc(-50% + var(--s1) * 60%)) translateY(calc(var(--s1) * 140%))
+    rotate(calc(var(--s1) * -8deg));
 }
 
+/* Indicador del celular; fuera de la base para no heredar su opacidad. */
 .rig__home {
   position: absolute;
   left: 50%;
-  bottom: 26%;
-  width: 38%;
+  bottom: calc(13.5% - var(--morph) * 1%);
+  width: 32%;
   height: 0.1875rem;
   border-radius: 999px;
   background: rgba(249, 249, 249, 0.42);
-  transform: translateX(-50%) scaleX(clamp(0, calc((var(--morph) - 0.68) * 3.2), 1));
+  opacity: clamp(0, calc(var(--s3) * 1.6 - 0.4), 1);
+  transform: translateX(-50%) scaleX(clamp(0.001, var(--s3), 1));
 }
 
 .rig__glow {
@@ -450,8 +463,8 @@ const COMPONENT_CSS = `
   grid-template-columns: 22% minmax(0, 1fr);
   gap: 3.5%;
   padding: 4%;
-  opacity: clamp(0, calc(1 - (var(--morph) - 0.44) * 16), 1);
-  transform: translateY(calc(var(--morph) * -14%));
+  opacity: clamp(0, calc(1.4 - var(--s2) * 2.2), 1);
+  transform: translateY(calc(var(--s2) * -10%));
 }
 
 .sk-dash__rail {
@@ -658,8 +671,8 @@ const COMPONENT_CSS = `
   flex-direction: column;
   gap: 0.5rem;
   padding: 1.45rem 0.55rem 0.4rem;
-  opacity: clamp(0, calc((var(--morph) - 0.45) * 16), 1);
-  transform: translateY(calc((1 - var(--morph)) * 10%));
+  opacity: clamp(0, calc(var(--s2) * 3 - 1.3), 1);
+  transform: translateY(calc((1 - var(--s2)) * 10%));
 }
 
 .sk-app__status {
@@ -1433,7 +1446,10 @@ const COMPONENT_CSS = `
   /* En pantalla angosta no hay scroll que transformar: se muestra el celular. */
   .hero {
     --morph: 1;
-    --swing: 0;
+    --s1: 1;
+    --s2: 1;
+    --s3: 1;
+    --tumble: 0;
   }
 
   .hero__grid {
@@ -1458,6 +1474,7 @@ const COMPONENT_CSS = `
     top: 6%;
     width: 58%;
     height: 82%;
+    transform: translate(-50%, 0);
   }
 
   .rig__hinge {
@@ -1765,9 +1782,10 @@ function AppSkeleton() {
 }
 
 /*
- * El dispositivo. Tapa, bisagra y base son marcos independientes que el scroll
- * recoloca hasta formar el celular; el teclado se apaga y la base se convierte
- * en el borde inferior del teléfono.
+ * El dispositivo. Tapa, bisagra y base son marcos independientes: el scroll
+ * los despieza (--s1), los hace girar en el aire (--s2) y los vuelve a
+ * ensamblar como celular (--s3). El teclado se apaga y la base se retira
+ * mientras la tapa se convierte en la carcasa del teléfono.
  */
 function DeviceMorph() {
   return (
@@ -1790,9 +1808,10 @@ function DeviceMorph() {
         <div className="rig__deck">
           <span className="rig__keys" />
           <span className="rig__pad" />
-          <span className="rig__home" />
         </div>
       </div>
+
+      <span className="rig__home" />
     </div>
   )
 }
@@ -1953,42 +1972,49 @@ function HeroBrand() {
     pick('.hero__reveal').forEach((target) => revealObserver.observe(target))
 
     /*
-     * Progreso de la transformación: --morph recorre 0 -> 1 durante la primera
-     * pantalla de scroll y --swing vale 0 en los extremos y 1 a mitad, para que
-     * las piezas se separen y vuelvan a encajar. --travel retrasa el viaje al
-     * panel para que empiece cuando el formato ya es vertical. Solo escritorio.
+     * Cinco etapas sobre el progreso del scroll. Cada tramo se suaviza con
+     * smoothstep y queda clavado en 1 al salir, así el CSS puede sumar los
+     * aportes de las etapas ya completadas sin volver a calcular nada.
      */
+    const STAGE_PIECE = 0.25
+    const STAGE_MORPH = 0.75
+    const STAGE_SETTLE = 0.95
+    const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
+    const stage = (value: number, from: number, to: number) => {
+      const t = clamp01((value - from) / (to - from))
+      return t * t * (3 - 2 * t)
+    }
+    const MORPH_VARS = ['--morph', '--travel', '--s1', '--s2', '--s3', '--tumble'] as const
+
     let frame = 0
     const desktop = window.matchMedia('(min-width: 961px)')
-    const stage = root.querySelector<HTMLElement>('.hero__stage')
+    const stageEl = root.querySelector<HTMLElement>('.hero__stage')
     const processInner = root.querySelector<HTMLElement>('#proceso .hero__band-inner')
 
     /*
-     * Punto de llegada del celular: con --morph a 0 el escenario está sin
-     * transformar, así que su caja y la del panel dan el desplazamiento exacto
-     * que alinea el borde del teléfono con la esquina del proceso.
+     * Punto de llegada del celular: con todas las etapas a 0 el escenario está
+     * en pose de laptop, así que su caja y la del panel dan el desplazamiento
+     * exacto que alinea el borde del teléfono con la esquina del proceso.
      */
     const measure = () => {
-      if (!desktop.matches || !stage || !processInner) {
+      if (!desktop.matches || !stageEl || !processInner) {
         root.style.removeProperty('--stage-shift-x')
         root.style.removeProperty('--stage-shift-y')
         root.style.removeProperty('--device-clearance')
         return
       }
 
-      const previousMorph = morphTarget.style.getPropertyValue('--morph')
-      const previousTravel = morphTarget.style.getPropertyValue('--travel')
-      morphTarget.style.setProperty('--morph', '0')
-      morphTarget.style.setProperty('--travel', '0')
+      const saved = MORPH_VARS.map((name) => morphTarget.style.getPropertyValue(name))
+      MORPH_VARS.forEach((name) => morphTarget.style.setProperty(name, '0'))
 
-      const stageRect = stage.getBoundingClientRect()
+      const stageRect = stageEl.getBoundingClientRect()
       const bandRect = processInner.getBoundingClientRect()
 
-      if (previousMorph) morphTarget.style.setProperty('--morph', previousMorph)
-      else morphTarget.style.removeProperty('--morph')
-
-      if (previousTravel) morphTarget.style.setProperty('--travel', previousTravel)
-      else morphTarget.style.removeProperty('--travel')
+      MORPH_VARS.forEach((name, index) => {
+        const value = saved[index]
+        if (value) morphTarget.style.setProperty(name, value)
+        else morphTarget.style.removeProperty(name)
+      })
 
       const pad = parseFloat(getComputedStyle(root).paddingLeft) || 0
       const scale = 0.95
@@ -2008,21 +2034,25 @@ function HeroBrand() {
       frame = 0
 
       if (!desktop.matches) {
-        morphTarget.style.removeProperty('--morph')
-        morphTarget.style.removeProperty('--travel')
-        morphTarget.style.removeProperty('--swing')
+        MORPH_VARS.forEach((name) => morphTarget.style.removeProperty(name))
         root.classList.remove('hero--device-left')
         return
       }
 
       const span = window.innerHeight * 0.24
-      const progress = Math.min(1, Math.max(0, (window.scrollY - 24) / span))
-      const travel = Math.min(1, Math.max(0, (progress - 0.45) / 0.55))
+      const progress = clamp01((window.scrollY - 24) / span)
+      const travel = clamp01((progress - 0.72) / 0.28)
+      const despiece = stage(progress, 0, STAGE_PIECE)
+      const morphing = stage(progress, STAGE_PIECE, STAGE_MORPH)
+      const assembly = stage(progress, STAGE_MORPH, STAGE_SETTLE)
 
       morphTarget.style.setProperty('--morph', progress.toFixed(3))
       morphTarget.style.setProperty('--travel', travel.toFixed(3))
-      morphTarget.style.setProperty('--swing', Math.sin(progress * Math.PI).toFixed(3))
-      root.classList.toggle('hero--device-left', progress >= 0.92)
+      morphTarget.style.setProperty('--s1', despiece.toFixed(3))
+      morphTarget.style.setProperty('--s2', morphing.toFixed(3))
+      morphTarget.style.setProperty('--s3', assembly.toFixed(3))
+      morphTarget.style.setProperty('--tumble', Math.sin(morphing * Math.PI).toFixed(3))
+      root.classList.toggle('hero--device-left', progress >= 0.95)
     }
 
     const onScroll = () => {
@@ -2052,9 +2082,7 @@ function HeroBrand() {
       root.style.removeProperty('--stage-shift-x')
       root.style.removeProperty('--stage-shift-y')
       root.style.removeProperty('--device-clearance')
-      morphTarget.style.removeProperty('--morph')
-      morphTarget.style.removeProperty('--travel')
-      morphTarget.style.removeProperty('--swing')
+      MORPH_VARS.forEach((name) => morphTarget.style.removeProperty(name))
     }
   }, [])
 
@@ -2118,7 +2146,7 @@ function HeroBrand() {
         <figure
           className="hero__stage"
           role="img"
-          aria-label="Laptop con un panel de administración dibujado en bloques que, al hacer scroll, se rearma como un celular con una app de pagos y se desplaza a la izquierda"
+          aria-label="Laptop con un panel de administración dibujado en bloques que, al hacer scroll, se despieza, gira en el aire y se rearma como un celular con una app de pagos, que luego se desplaza a la izquierda"
         >
           <div className="hero__device">
             <DeviceMorph />
