@@ -3,13 +3,6 @@ import { animate, stagger } from 'animejs'
 
 const INDEX_MARKS = ['01', '02', '03', '04'] as const
 
-const PILLARS = [
-  { mark: '01', label: 'Interfaces' },
-  { mark: '02', label: 'Sistemas' },
-  { mark: '03', label: 'Rendimiento' },
-  { mark: '04', label: 'Accesibilidad' },
-] as const
-
 const SOCIALS = [
   { label: 'Facebook', href: 'https://www.facebook.com/', icon: FacebookIcon },
   { label: 'X', href: 'https://x.com/', icon: XIcon },
@@ -33,28 +26,216 @@ const SCREEN_LINES: readonly CodeLine[] = [
   { indent: false, segments: [[36, 'white'], [9, 'gray']] },
 ]
 
+const PHONE_LINES = SCREEN_LINES.slice(0, 6)
+
+type Plan = {
+  readonly name: string
+  readonly summary: string
+  readonly features: readonly string[]
+  readonly featured?: boolean
+}
+
+const PLANS: readonly Plan[] = [
+  {
+    name: 'Landing básica',
+    summary: 'Una sola página para presentar, validar o abrir la conversación.',
+    features: [
+      'Estructura y copy guiados',
+      'Diseño responsive',
+      'Contacto por formulario o WhatsApp',
+      'Publicación incluida',
+    ],
+  },
+  {
+    name: 'Página web',
+    summary: 'Sitio completo con secciones y una base lista para crecer.',
+    features: [
+      'Hasta ocho secciones',
+      'Blog o novedades',
+      'SEO técnico base',
+      'Edición de contenido simple',
+    ],
+  },
+  {
+    name: 'Página + sistema',
+    summary: 'El sitio y el panel que lo mantiene vivo, en un mismo proyecto.',
+    features: [
+      'Todo lo de Página web',
+      'Panel administrativo',
+      'Usuarios y permisos',
+      'Base de datos y API',
+    ],
+    featured: true,
+  },
+  {
+    name: 'La completa',
+    summary: 'Producto entero: web, sistema y acompañamiento continuo.',
+    features: ['Sistema a medida', 'Integraciones externas', 'Automatizaciones', 'Soporte evolutivo'],
+  },
+]
+
+const PROCESS = [
+  {
+    mark: '01',
+    title: 'Nos cuentas',
+    text: 'Escuchamos el objetivo real: quién lo usa, qué tiene que resolver y qué no puede fallar.',
+  },
+  {
+    mark: '02',
+    title: 'Le damos forma',
+    text: 'Alcance, estructura y lenguaje visual en una ruta clara, con entregables antes de la primera línea de código.',
+  },
+  {
+    mark: '03',
+    title: 'Lo hacemos realidad',
+    text: 'Construimos, probamos y publicamos. El proyecto queda en tus manos con accesos y documentación.',
+  },
+] as const
+
+const HIGHLIGHTS = ['Diseño a medida', 'Código propio', 'Sin plantillas', 'Soporte directo'] as const
+
+const TILES = [
+  { name: 'Tiendas', note: 'Pagos y stock' },
+  { name: 'Reservas', note: 'Agenda y cupos' },
+  { name: 'Catálogos', note: 'Fichas y filtros' },
+  { name: 'Paneles', note: 'Datos y permisos' },
+  { name: 'Blogs', note: 'Contenido y SEO' },
+  { name: 'APIs', note: 'Integraciones' },
+] as const
+
+const MODULES = [
+  { name: 'Blog', text: 'Notas, novedades y contenido que se indexa.' },
+  { name: 'Catálogo', text: 'Productos, fichas y filtros que se mantienen solos.' },
+  { name: 'Pagos', text: 'Cobros en línea con confirmación automática.' },
+  { name: 'Reservas', text: 'Agenda, cupos y recordatorios sin ida y vuelta.' },
+  { name: 'Usuarios', text: 'Accesos, roles y permisos por sección.' },
+  { name: 'Analítica', text: 'Lo que pasa en el sitio, medido y legible.' },
+  { name: 'Notificaciones', text: 'Correo y avisos cuando algo cambia.' },
+  { name: 'API', text: 'Tu sistema hablando con otros sistemas.' },
+] as const
+
+const FAQ = [
+  {
+    q: '¿Cuánto tarda un proyecto?',
+    a: 'Depende del alcance. Antes de empezar recibes un calendario con entregables por etapa, y lo revisamos juntos cuando algo cambia.',
+  },
+  {
+    q: '¿Puedo empezar pequeño y crecer después?',
+    a: 'Sí. La base se construye para sumar módulos sin rehacer el sitio: primero lo que resuelve hoy, después lo que pide el uso.',
+  },
+  {
+    q: '¿El dominio y el código quedan a mi nombre?',
+    a: 'Sí. Dominio, hosting y repositorio quedan en tus cuentas desde el primer día, con accesos documentados.',
+  },
+  {
+    q: '¿Qué pasa después de publicar?',
+    a: 'Hay una etapa de ajustes incluida y luego soporte por acuerdo. Nada queda sin dueño ni sin documentación.',
+  },
+  {
+    q: '¿Trabajan con contenido que ya tengo?',
+    a: 'Sí. Migramos textos, imágenes y datos existentes; si falta material, lo ordenamos contigo antes de publicar.',
+  },
+] as const
+
 /*
  * Estilos del componente. Se inyectan aquí porque el alcance de este cambio es
- * únicamente este archivo; el resto de la hoja vive en App.css.
+ * únicamente este archivo; la base de la página vive en App.css.
  */
 const COMPONENT_CSS = `
-/* ---------- Laptop (divs + Anime.js) ---------- */
+/* ---------- Página ---------- */
 
-.hero__media--laptop {
+.hero {
+  --hero-pad: clamp(1.25rem, 3vw, 2.5rem);
+  --morph: 0;
+  gap: 0;
+}
+
+.hero__nav {
+  padding-block: 0.25rem 0.5rem;
+}
+
+.hero__grid {
+  min-height: calc(100svh - 7rem);
+  padding-block: clamp(1.5rem, 4vh, 3rem);
+}
+
+.hero__copy {
+  opacity: calc(1 - var(--morph) * 0.4);
+}
+
+.hero__copy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.hero__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid rgba(249, 249, 249, 0.3);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  color: var(--brand-white);
+  font-size: 0.8125rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+
+.hero__cta,
+.hero__title-line {
+  opacity: 1;
+}
+
+.hero__cta {
+  text-decoration: none;
+}
+
+.hero__cta--ghost {
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  background: transparent;
+  color: var(--brand-black);
+}
+
+/* ---------- Escenario: laptop que se vuelve celular ---------- */
+
+.hero__stage {
+  position: relative;
+  justify-self: end;
+  width: min(42rem, 100%);
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  transform: translate3d(calc(var(--morph) * -30vw), calc(var(--morph) * 6vh), 0)
+    scale(calc(1 - var(--morph) * 0.5));
+  transform-origin: 50% 50%;
+}
+
+.hero__device {
+  position: relative;
   display: grid;
   place-items: center;
-  padding: clamp(1rem, 4vw, 1.75rem);
-  background: var(--brand-black);
-  aspect-ratio: 4 / 5;
+  width: 100%;
+  height: 100%;
+}
+
+.laptop,
+.phone {
+  grid-area: 1 / 1;
 }
 
 .laptop {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
-  max-width: 19rem;
+  width: 86%;
+  max-width: 34rem;
   perspective: 1000px;
+  opacity: calc(1 - var(--morph) * 2.4);
 }
 
 .laptop__lid {
@@ -63,10 +244,10 @@ const COMPONENT_CSS = `
   width: 100%;
   aspect-ratio: 16 / 10;
   padding: 2.4%;
+  border: 1px solid rgba(249, 249, 249, 0.26);
   border-radius: var(--radius-md);
-  background: linear-gradient(180deg, rgba(249, 249, 249, 0.26), rgba(100, 100, 100, 0.34));
-  box-shadow: 0 20px 34px -22px rgba(0, 0, 0, 0.95);
-  transform: rotateX(-54deg);
+  background: var(--brand-black);
+  box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.95);
   transform-origin: 50% 100%;
   transform-style: preserve-3d;
 }
@@ -79,7 +260,7 @@ const COMPONENT_CSS = `
   height: 0.25rem;
   border-radius: 50%;
   background: var(--brand-black);
-  box-shadow: 0 0 0 1px rgba(249, 249, 249, 0.22);
+  box-shadow: 0 0 0 1px rgba(249, 249, 249, 0.24);
   transform: translateX(-50%);
 }
 
@@ -93,30 +274,28 @@ const COMPONENT_CSS = `
   padding: 4%;
   overflow: hidden;
   border-radius: var(--radius-sm);
-  background:
-    radial-gradient(120% 90% at 50% 0%, rgba(249, 249, 249, 0.09), rgba(0, 0, 0, 0) 62%),
-    var(--brand-black);
+  background: var(--brand-black);
 }
 
-.laptop__bar {
+.dev-bar {
   display: flex;
   align-items: center;
   gap: 0.3rem;
   flex: none;
 }
 
-.laptop__dot {
+.dev-dot {
   width: 0.3125rem;
   height: 0.3125rem;
   border-radius: 50%;
   background: rgba(249, 249, 249, 0.26);
 }
 
-.laptop__dot--accent {
+.dev-dot--accent {
   background: var(--brand-orange);
 }
 
-.laptop__tab {
+.dev-tab {
   width: 22%;
   height: 0.3125rem;
   margin-left: auto;
@@ -124,7 +303,7 @@ const COMPONENT_CSS = `
   background: rgba(249, 249, 249, 0.16);
 }
 
-.laptop__code {
+.dev-code {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -133,38 +312,37 @@ const COMPONENT_CSS = `
   padding-top: 1%;
 }
 
-.laptop__line {
+.dev-line {
   display: flex;
   align-items: center;
   gap: 0.25rem;
   height: 0.375rem;
-  opacity: 0;
   transform-origin: 0 50%;
 }
 
-.laptop__line--indent {
+.dev-line--indent {
   padding-left: 9%;
 }
 
-.laptop__seg {
+.dev-seg {
   flex: 0 0 auto;
   height: 100%;
   border-radius: 999px;
 }
 
-.laptop__seg--orange {
+.dev-seg--orange {
   background: var(--brand-orange);
 }
 
-.laptop__seg--white {
+.dev-seg--white {
   background: rgba(249, 249, 249, 0.82);
 }
 
-.laptop__seg--gray {
+.dev-seg--gray {
   background: rgba(100, 100, 100, 0.95);
 }
 
-.laptop__seg--yellow {
+.dev-seg--yellow {
   background: var(--brand-yellow);
 }
 
@@ -178,32 +356,35 @@ const COMPONENT_CSS = `
   background: var(--brand-orange);
 }
 
-.laptop__status {
+.dev-status {
   flex: none;
   height: 0.1875rem;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(100, 100, 100, 0.45);
+  background: rgba(249, 249, 249, 0.16);
 }
 
-.laptop__status-fill {
+.dev-status-fill {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--brand-orange), var(--brand-yellow));
+  background: var(--brand-orange);
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
 
 .laptop__glow {
   position: absolute;
-  inset: 5% 5% -12%;
-  z-index: 2;
+  left: 8%;
+  right: 8%;
+  bottom: -6%;
+  z-index: 0;
+  height: 22%;
   border-radius: var(--radius-md);
-  background: radial-gradient(75% 110% at 50% 100%, rgba(235, 80, 2, 0.5), rgba(235, 80, 2, 0) 68%);
-  mix-blend-mode: screen;
-  opacity: 0;
+  background: var(--brand-orange);
+  filter: blur(26px);
+  opacity: 0.35;
   pointer-events: none;
 }
 
@@ -212,7 +393,7 @@ const COMPONENT_CSS = `
   width: 78%;
   height: 0.1875rem;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(249, 249, 249, 0.34), rgba(100, 100, 100, 0.5));
+  background: rgba(249, 249, 249, 0.26);
 }
 
 .laptop__deck {
@@ -221,14 +402,10 @@ const COMPONENT_CSS = `
   width: 108%;
   aspect-ratio: 6 / 1;
   margin-top: -0.125rem;
-  opacity: 0;
+  border: 1px solid rgba(249, 249, 249, 0.16);
+  border-top: 0;
   border-radius: 0 0 var(--radius-md) var(--radius-md);
-  background: linear-gradient(
-    180deg,
-    rgba(249, 249, 249, 0.22),
-    rgba(100, 100, 100, 0.3) 34%,
-    rgba(0, 0, 0, 0.92) 100%
-  );
+  background: var(--brand-black);
   box-shadow: 0 26px 34px -24px rgba(0, 0, 0, 0.95);
   transform-origin: 50% 0;
 }
@@ -241,7 +418,7 @@ const COMPONENT_CSS = `
   width: 18%;
   height: 0.25rem;
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(249, 249, 249, 0.1);
   transform: translateX(-50%);
 }
 
@@ -253,8 +430,8 @@ const COMPONENT_CSS = `
   height: 34%;
   border-radius: var(--radius-sm);
   background-image:
-    repeating-linear-gradient(90deg, rgba(249, 249, 249, 0.2) 0 0.5rem, transparent 0.5rem 0.8rem),
-    repeating-linear-gradient(0deg, rgba(249, 249, 249, 0.14) 0 0.25rem, transparent 0.25rem 0.5rem);
+    repeating-linear-gradient(90deg, rgba(249, 249, 249, 0.18) 0 0.5rem, transparent 0.5rem 0.8rem),
+    repeating-linear-gradient(0deg, rgba(249, 249, 249, 0.12) 0 0.25rem, transparent 0.25rem 0.5rem);
   opacity: 0.8;
 }
 
@@ -264,332 +441,699 @@ const COMPONENT_CSS = `
   left: 50%;
   width: 26%;
   height: 24%;
-  border: 1px solid rgba(249, 249, 249, 0.28);
+  border: 1px solid rgba(249, 249, 249, 0.26);
   border-radius: var(--radius-sm);
   transform: translateX(-50%);
 }
 
-/* ---------- Contenido inferior ---------- */
-
-.hero__below {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
-  margin-top: clamp(2rem, 5vh, 3.5rem);
-  padding-top: clamp(1.5rem, 3vw, 2.25rem);
-  border-top: 1px solid rgba(249, 249, 249, 0.16);
-}
-
-.hero__below-index {
+.phone {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: clamp(1rem, 2vw, 1.5rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  align-items: center;
+  justify-content: center;
+  height: 96%;
+  aspect-ratio: 9 / 16;
+  padding: 0.375rem;
+  border: 1px solid rgba(249, 249, 249, 0.28);
+  border-radius: var(--radius-lg);
+  background: var(--brand-black);
+  box-shadow: 0 24px 40px -26px rgba(0, 0, 0, 0.95);
+  opacity: calc((var(--morph) - 0.4) * 2.2);
 }
 
-.hero__below-index-item {
+.phone__screen {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
-  color: var(--brand-gray);
-  opacity: 0;
-}
-
-.hero__below-index-mark {
-  font-size: 1.5rem;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.hero__below-index-item--active .hero__below-index-mark {
-  color: var(--brand-orange);
-}
-
-.hero__below-index-label {
-  font-size: 0.6875rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.hero__below-body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: clamp(1.25rem, 2.5vw, 1.75rem);
-}
-
-.hero__below-eyebrow {
-  margin: 0;
-  font-size: 0.6875rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--brand-orange);
-}
-
-.hero__below-title {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  font-size: clamp(2.5rem, 7vw, 5rem);
-  font-weight: 600;
-  line-height: 0.92;
-  letter-spacing: -0.03em;
-  color: var(--brand-white);
-  opacity: 0;
-}
-
-.hero__below-title-line {
-  display: block;
-}
-
-.hero__below-title-line:last-child {
-  padding-left: 0.14em;
-}
-
-.hero__below-columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-  width: 100%;
-  max-width: 44rem;
-}
-
-.hero__below-column {
-  opacity: 0;
-}
-
-.hero__below-column-title {
-  margin: 0 0 0.5rem;
-  font-size: 1.0625rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--brand-white);
-}
-
-.hero__below-column-text {
-  max-width: 34ch;
-  margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: rgba(249, 249, 249, 0.72);
-}
-
-.hero__below-socials {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  opacity: 0;
-}
-
-/* ---------- Secciones que se revelan al hacer scroll ---------- */
-
-.hero__sections {
-  display: grid;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-  margin-top: clamp(3rem, 8vh, 6rem);
-  padding-top: clamp(1.5rem, 3vw, 2.25rem);
-  border-top: 1px solid rgba(249, 249, 249, 0.16);
-}
-
-.hero__reveal {
-  opacity: 0;
-}
-
-.hero__sections-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.625rem 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--brand-black);
 }
 
-.hero__sections-title {
-  max-width: 24ch;
-  margin: 0;
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+.phone__notch {
+  position: absolute;
+  top: 0.1875rem;
+  left: 50%;
+  z-index: 1;
+  width: 30%;
+  height: 0.1875rem;
+  border-radius: 999px;
+  background: rgba(249, 249, 249, 0.2);
+  transform: translateX(-50%);
+}
+
+.phone .dev-code {
+  gap: 0.375rem;
+}
+
+.phone .dev-line {
+  height: 0.25rem;
+}
+
+/* ---------- Estado inicial de las animaciones ---------- */
+
+.hero--motion .hero__title-line,
+.hero--motion .hero__lead,
+.hero--motion .hero__copy .hero__cta,
+.hero--motion .hero__copy .hero__link,
+.hero--motion .hero__index-item,
+.hero--motion .hero__device,
+.hero--motion .hero__socials,
+.hero--motion .hero__reveal {
+  opacity: 0;
+}
+
+.hero--motion .laptop__lid {
+  transform: rotateX(-54deg);
+}
+
+.hero--motion .laptop__deck,
+.hero--motion .laptop__glow,
+.hero--motion .dev-line {
+  opacity: 0;
+}
+
+.hero--motion .dev-status-fill {
+  transform: scaleX(0);
+}
+
+/* ---------- Bandas de contenido ---------- */
+
+.hero__band {
+  margin-inline: calc(var(--hero-pad) * -1);
+  padding: clamp(3rem, 7vw, 6rem) var(--hero-pad);
+}
+
+.hero__band-inner {
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+}
+
+.hero__band--dark {
+  background: var(--brand-black);
   color: var(--brand-white);
 }
 
-.hero__cards {
+.hero__band--light {
+  background: var(--brand-white);
+  color: var(--brand-black);
+}
+
+.hero__band-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+  max-width: 46rem;
+}
+
+.hero__band-title {
+  margin: 0;
+  font-size: clamp(1.875rem, 3.6vw, 3rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.hero__band-text {
+  max-width: 52ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.hero__band--dark .hero__band-text {
+  color: rgba(249, 249, 249, 0.7);
+}
+
+.hero__band--light .hero__band-text {
+  color: rgba(0, 0, 0, 0.62);
+}
+
+/* ---------- Proceso ---------- */
+
+.hero__steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 1.5rem);
-}
-
-.hero__section-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: clamp(1.25rem, 2.5vw, 1.75rem);
-  overflow: hidden;
-  border: 1px solid rgba(249, 249, 249, 0.14);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, rgba(249, 249, 249, 0.05), rgba(0, 0, 0, 0) 62%);
-  transition: border-color 240ms var(--ease-out);
-}
-
-.hero__section-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  background: radial-gradient(80% 60% at 50% 0%, rgba(235, 80, 2, 0.16), rgba(235, 80, 2, 0) 70%);
-  opacity: 0;
-  transition: opacity 240ms var(--ease-out);
-  pointer-events: none;
-}
-
-/* El brillo vive en ::after; el contenido se pinta por encima. */
-.hero__section-card > * {
-  position: relative;
-  z-index: 1;
-}
-
-.hero__section-icon {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--radius-sm);
-  background: rgba(235, 80, 2, 0.12);
-  color: var(--brand-orange);
-}
-
-.hero__section-title {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--brand-white);
-}
-
-.hero__section-mark {
-  font-size: 0.6875rem;
-  letter-spacing: 0.16em;
-  color: var(--brand-gray);
-  font-variant-numeric: tabular-nums;
-}
-
-.hero__section-text {
-  margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: rgba(249, 249, 249, 0.72);
-}
-
-.hero__stack {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.25rem;
-  padding-top: clamp(0.5rem, 1.5vw, 1rem);
-  border-top: 1px solid rgba(249, 249, 249, 0.1);
-}
-
-.hero__stack-label {
-  margin: 0;
-  font-size: 0.6875rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--brand-gray);
-}
-
-.hero__stack-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin: 0;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.hero__stack-item {
+.hero__step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid rgba(249, 249, 249, 0.18);
+}
+
+.hero__step-mark {
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  color: var(--brand-orange);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__step-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.hero__step-text {
+  max-width: 40ch;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: rgba(249, 249, 249, 0.68);
+}
+
+.hero__highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin: clamp(2rem, 4vw, 2.75rem) 0 0;
+  padding: clamp(1rem, 2vw, 1.25rem) 0 0;
+  border-top: 1px solid rgba(249, 249, 249, 0.12);
+  list-style: none;
+}
+
+.hero__highlight {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   font-size: 0.8125rem;
-  color: rgba(249, 249, 249, 0.72);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(249, 249, 249, 0.64);
 }
 
-.hero__stack-item::before {
+.hero__highlight::before {
   content: '';
-  width: 0.3125rem;
-  height: 0.3125rem;
-  border-radius: 50%;
+  flex: none;
+  width: 0.375rem;
+  height: 0.375rem;
   background: var(--brand-orange);
 }
 
+/* ---------- Servicios ---------- */
+
+.hero__plans {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.6vw, 1.25rem);
+  margin-top: clamp(2rem, 4vw, 3rem);
+  align-items: stretch;
+}
+
+.hero__plan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: clamp(1.125rem, 2.2vw, 1.75rem);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: var(--radius-lg);
+  background: var(--brand-white);
+}
+
+.hero__plan--featured {
+  border-color: var(--brand-black);
+  background: var(--brand-black);
+  color: var(--brand-white);
+}
+
+.hero__plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hero__plan-badge {
+  flex: none;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid rgba(253, 217, 114, 0.45);
+  border-radius: var(--radius-sm);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-yellow);
+}
+
+.hero__plan-name {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.hero__plan-summary {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: rgba(0, 0, 0, 0.62);
+}
+
+.hero__plan--featured .hero__plan-summary {
+  color: rgba(249, 249, 249, 0.72);
+}
+
+.hero__plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.875rem 0 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.hero__plan--featured .hero__plan-list {
+  border-color: rgba(249, 249, 249, 0.16);
+}
+
+.hero__plan-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.hero__plan-item svg {
+  flex: none;
+  margin-top: 0.15em;
+  color: var(--brand-orange);
+}
+
+.hero__plan-cta {
+  justify-content: center;
+  margin-top: auto;
+}
+
+/* ---------- Mosaico de tipos de proyecto ---------- */
+
+.hero__mosaic {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.6vw, 1rem);
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero__tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 8.5rem;
+  padding: 1.125rem;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: var(--radius-md);
+  background: var(--brand-white);
+}
+
+.hero__tile:nth-child(2n) {
+  border-color: var(--brand-black);
+  background: var(--brand-black);
+  color: var(--brand-white);
+}
+
+.hero__tile-name {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.hero__tile-note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.hero__tile:nth-child(2n) .hero__tile-note {
+  color: rgba(249, 249, 249, 0.6);
+}
+
+/* ---------- Módulos ---------- */
+
+.hero__modules {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding: 1px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: rgba(249, 249, 249, 0.16);
+  list-style: none;
+}
+
+.hero__module {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: clamp(1.125rem, 2vw, 1.5rem);
+  background: var(--brand-black);
+}
+
+.hero__module-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.hero__module-dot {
+  flex: none;
+  width: 0.375rem;
+  height: 0.375rem;
+  background: var(--brand-orange);
+}
+
+.hero__module-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: rgba(249, 249, 249, 0.64);
+}
+
+/* ---------- Cierre + FAQ ---------- */
+
+.hero__final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.hero__final-title {
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.hero__final-text {
+  max-width: 48ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(0, 0, 0, 0.62);
+}
+
+.hero__final-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.hero__final .hero__link {
+  border-color: rgba(0, 0, 0, 0.3);
+  color: var(--brand-black);
+}
+
+.hero__faq {
+  width: 100%;
+  max-width: 54rem;
+  margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+.hero__faq-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+.hero__faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.125rem 0;
+  font-size: 1rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hero__faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.hero__faq-toggle {
+  flex: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--brand-orange);
+  transition: transform 200ms var(--ease-out);
+}
+
+.hero__faq-item[open] .hero__faq-toggle {
+  transform: rotate(45deg);
+}
+
+.hero__faq-answer {
+  max-width: 68ch;
+  margin: 0 0 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: rgba(0, 0, 0, 0.66);
+}
+
+/* ---------- Pie ---------- */
+
+.hero__footer {
+  margin-inline: calc(var(--hero-pad) * -1);
+  margin-bottom: calc(var(--hero-pad) * -1);
+  padding: clamp(2.5rem, 5vw, 4rem) var(--hero-pad) clamp(1.5rem, 3vw, 2rem);
+  background: var(--brand-black);
+  color: var(--brand-white);
+}
+
+.hero__footer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem;
+  max-width: 78rem;
+  margin-inline: auto;
+}
+
+.hero__footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hero__footer-text {
+  max-width: 34ch;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: rgba(249, 249, 249, 0.6);
+}
+
+.hero__footer-label {
+  margin: 0 0 0.25rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(249, 249, 249, 0.72);
+}
+
+.hero__footer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: rgba(249, 249, 249, 0.72);
+}
+
+.hero__footer a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 160ms var(--ease-out);
+}
+
+.hero__footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  max-width: 78rem;
+  margin: clamp(2rem, 4vw, 3rem) auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(249, 249, 249, 0.12);
+  font-size: 0.75rem;
+  color: rgba(249, 249, 249, 0.62);
+}
+
+/* ---------- Interacciones ---------- */
+
 @media (hover: hover) and (pointer: fine) {
-  .hero__section-card:hover {
-    border-color: rgba(235, 80, 2, 0.5);
+  .hero__link:hover {
+    border-color: var(--brand-orange);
+    color: var(--brand-orange);
   }
 
-  .hero__section-card:hover::after {
-    opacity: 1;
+  .hero__final .hero__link:hover {
+    border-color: var(--brand-orange);
+    color: var(--brand-orange);
+  }
+
+  .hero__cta--ghost:hover {
+    border-color: var(--brand-black);
+    background: var(--brand-black);
+    color: var(--brand-white);
+  }
+
+  .hero__plan--featured .hero__cta:hover {
+    background: var(--brand-yellow);
+    color: var(--brand-black);
+  }
+
+  .hero__footer a:hover {
+    color: var(--brand-orange);
+  }
+
+  .hero__faq-item summary:hover {
+    color: var(--brand-orange);
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (min-width: 961px) {
+  .hero__grid {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.04fr) auto;
+  }
+}
+
+@media (min-width: 1200px) {
+  .hero__stage {
+    width: min(44rem, 100%);
+  }
+}
+
+@media (max-width: 1100px) {
+  .hero__plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero__modules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 960px) {
-  .hero__media--laptop {
+  .hero__grid {
+    min-height: 0;
+    padding-block: 1rem 0;
+  }
+
+  .hero__stage {
+    order: 1;
+    width: 100%;
+    max-width: 34rem;
     aspect-ratio: 16 / 10;
+    justify-self: center;
+    transform: none;
   }
 
-  .hero__below {
+  .phone {
+    display: none;
+  }
+
+  .laptop {
+    width: 80%;
+    opacity: 1;
+  }
+
+  .hero__socials {
+    order: 2;
+  }
+
+  .hero__steps {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
+    gap: 1.5rem;
   }
 
-  .hero__below-index {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 1rem 1.5rem;
+  .hero__mosaic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .hero__below-socials {
-    flex-direction: row;
-    margin-left: -0.75rem;
+  .hero__footer-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .hero__below-columns {
+  .hero__footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .hero__faq-item summary {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero__plans {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .hero__cards {
+  .hero__modules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__final-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero__final-actions .hero__cta {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .hero__footer-inner {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
+/* ---------- Movimiento reducido ---------- */
+
 @media (prefers-reduced-motion: reduce) {
-  .laptop__lid {
-    transform: rotateX(0deg);
+  .hero__stage {
+    transform: none;
   }
 
-  .laptop__deck,
-  .laptop__line,
-  .laptop__glow,
-  .hero__below-index-item,
-  .hero__below-title,
-  .hero__below-column,
-  .hero__below-socials,
-  .hero__reveal {
-    opacity: 1;
-  }
-
-  .laptop__status-fill {
-    transform: scaleX(1);
+  .hero__cta,
+  .hero__link,
+  .hero__faq-toggle,
+  .hero__footer a {
+    transition: none;
   }
 }
 `
@@ -659,101 +1203,57 @@ function ArrowIcon() {
   )
 }
 
-function LayoutIcon() {
+function CheckIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M3.5 9.5h17M9 9.5v10" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  )
-}
-
-function LayersIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
       <path
-        d="M12 3.6 20 7.8l-8 4.2-8-4.2 8-4.2Z"
+        d="M5 12.5l4.2 4.2L19 7"
         stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M4 12.2l8 4.2 8-4.2M4 16.4l8 4.2 8-4.2"
-        stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="2"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
     </svg>
   )
 }
 
-function GaugeIcon() {
+function ScreenLines({ lines }: { lines: readonly CodeLine[] }) {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-      <path d="M4 17a8 8 0 1 1 16 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M12 17l4.2-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="12" cy="17" r="1.3" fill="currentColor" />
-    </svg>
+    <div className="dev-code">
+      {lines.map((line, lineIndex) => (
+        <span key={lineIndex} className={line.indent ? 'dev-line dev-line--indent' : 'dev-line'}>
+          {line.segments.map(([width, tone], segmentIndex) => (
+            <span
+              key={segmentIndex}
+              className={`dev-seg dev-seg--${tone}`}
+              style={{ width: `${width}%` }}
+            />
+          ))}
+        </span>
+      ))}
+    </div>
   )
 }
-
-const STACK = ['React', 'TypeScript', 'Vite', 'Node', 'SQL', 'CI/CD'] as const
-
-const SECTIONS = [
-  {
-    mark: '01',
-    title: 'Interfaces',
-    text: 'Flujos que se entienden sin manual: jerarquía clara, estados previstos y respuesta al primer toque.',
-    icon: LayoutIcon,
-  },
-  {
-    mark: '02',
-    title: 'Sistemas',
-    text: 'Tokens, componentes y contratos tipados. Una base compartida que crece con el equipo sin duplicar decisiones.',
-    icon: LayersIcon,
-  },
-  {
-    mark: '03',
-    title: 'Rendimiento',
-    text: 'Presupuestos de carga, consultas medidas y código que aguanta el tráfico antes de que aparezca el problema.',
-    icon: GaugeIcon,
-  },
-] as const
 
 function Laptop() {
   return (
-    <div className="laptop" role="img" aria-label="Laptop dibujada con CSS mostrando un editor de código">
+    <div className="laptop" aria-hidden="true">
       <div className="laptop__lid">
         <span className="laptop__cam" />
         <div className="laptop__screen">
-          <div className="laptop__bar">
-            <span className="laptop__dot laptop__dot--accent" />
-            <span className="laptop__dot" />
-            <span className="laptop__dot" />
-            <span className="laptop__tab" />
+          <div className="dev-bar">
+            <span className="dev-dot dev-dot--accent" />
+            <span className="dev-dot" />
+            <span className="dev-dot" />
+            <span className="dev-tab" />
           </div>
 
-          <div className="laptop__code">
-            {SCREEN_LINES.map((line, lineIndex) => (
-              <span
-                key={lineIndex}
-                className={line.indent ? 'laptop__line laptop__line--indent' : 'laptop__line'}
-              >
-                {line.segments.map(([width, tone], segmentIndex) => (
-                  <span
-                    key={segmentIndex}
-                    className={`laptop__seg laptop__seg--${tone}`}
-                    style={{ width: `${width}%` }}
-                  />
-                ))}
-              </span>
-            ))}
-          </div>
+          <ScreenLines lines={SCREEN_LINES} />
 
           <span className="laptop__cursor" />
 
-          <div className="laptop__status">
-            <span className="laptop__status-fill" />
+          <div className="dev-status">
+            <span className="dev-status-fill" />
           </div>
         </div>
         <span className="laptop__glow" />
@@ -763,6 +1263,27 @@ function Laptop() {
       <div className="laptop__deck">
         <span className="laptop__keys" />
         <span className="laptop__trackpad" />
+      </div>
+    </div>
+  )
+}
+
+function Phone() {
+  return (
+    <div className="phone" aria-hidden="true">
+      <span className="phone__notch" />
+      <div className="phone__screen">
+        <div className="dev-bar">
+          <span className="dev-dot dev-dot--accent" />
+          <span className="dev-dot" />
+          <span className="dev-tab" />
+        </div>
+
+        <ScreenLines lines={PHONE_LINES} />
+
+        <div className="dev-status">
+          <span className="dev-status-fill" />
+        </div>
       </div>
     </div>
   )
@@ -796,6 +1317,8 @@ function HeroBrand() {
     if (!root) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
+    root.classList.add('hero--motion')
+
     const pick = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector))
 
     const animations = [
@@ -804,27 +1327,42 @@ function HeroBrand() {
         translateY: [28, 0],
         duration: 400,
         ease: 'outQuad',
-        delay: stagger(70),
+        delay: stagger(70, { start: 140 }),
       }),
-      animate(pick('.hero__cta'), {
+      animate(pick('.hero__lead'), {
         opacity: [0, 1],
         translateY: [16, 0],
         duration: 400,
         ease: 'outQuad',
-        delay: 200,
+        delay: 320,
       }),
-      animate(pick('.hero__media'), {
-        opacity: [0, 1],
-        translateX: [56, 0],
-        duration: 600,
-        ease: 'outQuad',
-      }),
-      animate(pick('.hero__detail'), {
+      animate(pick('.hero__copy .hero__cta, .hero__copy .hero__link'), {
         opacity: [0, 1],
         translateY: [16, 0],
-        duration: 500,
+        duration: 400,
         ease: 'outQuad',
-        delay: stagger(80, { start: 320 }),
+        delay: stagger(60, { start: 380 }),
+      }),
+      animate(pick('.hero__index-item'), {
+        opacity: [0, 1],
+        translateX: [-10, 0],
+        duration: 400,
+        ease: 'outQuad',
+        delay: stagger(70, { start: 260 }),
+      }),
+      animate(pick('.hero__device'), {
+        opacity: [0, 1],
+        translateX: [40, 0],
+        duration: 700,
+        ease: 'outQuad',
+        delay: 160,
+      }),
+      animate(pick('.hero__socials'), {
+        opacity: [0, 1],
+        translateX: [12, 0],
+        duration: 400,
+        ease: 'outQuad',
+        delay: 560,
       }),
 
       /* Laptop: la tapa se abre, la base entra y el código se escribe. */
@@ -843,19 +1381,19 @@ function HeroBrand() {
         delay: 180,
       }),
       animate(pick('.laptop__glow'), {
-        opacity: [0, 1],
+        opacity: [0, 0.5],
         duration: 800,
         ease: 'outQuad',
         delay: 760,
       }),
-      animate(pick('.laptop__line'), {
+      animate(pick('.dev-line'), {
         opacity: [0, 1],
         scaleX: [0.25, 1],
         duration: 320,
         ease: 'outQuad',
-        delay: stagger(55, { start: 860 }),
+        delay: stagger(40, { start: 820 }),
       }),
-      animate(pick('.laptop__status-fill'), {
+      animate(pick('.dev-status-fill'), {
         scaleX: [0, 1],
         duration: 1500,
         ease: 'inOutQuad',
@@ -868,45 +1406,12 @@ function HeroBrand() {
         loop: true,
         alternate: true,
       }),
-
-      /* Contenido inferior. */
-      animate(pick('.hero__below-index-item'), {
-        opacity: [0, 1],
-        translateX: [-12, 0],
-        duration: 400,
-        ease: 'outQuad',
-        delay: stagger(70, { start: 380 }),
-      }),
-      animate(pick('.hero__below-title'), {
-        opacity: [0, 1],
-        translateY: [24, 0],
-        duration: 600,
-        ease: 'outQuad',
-        delay: 420,
-      }),
-      animate(pick('.hero__below-column'), {
-        opacity: [0, 1],
-        translateY: [16, 0],
-        duration: 500,
-        ease: 'outQuad',
-        delay: stagger(90, { start: 480 }),
-      }),
-      animate(pick('.hero__below-socials'), {
-        opacity: [0, 1],
-        translateX: [12, 0],
-        duration: 400,
-        ease: 'outQuad',
-        delay: 560,
-      }),
     ]
 
     /*
-     * Las secciones de scroll se revelan cuando entran en el viewport. Se
-     * desobservan tras animarse para que el reveal ocurra una sola vez.
+     * Cada bloque marcado con .hero__reveal se revela al entrar en pantalla.
+     * El retardo usa la posición entre sus hermanos para escalonar tarjetas.
      */
-    const revealOrder = new Map<HTMLElement, number>()
-    pick('.hero__reveal').forEach((target, index) => revealOrder.set(target, index))
-
     const reveals: ReturnType<typeof animate>[] = []
     const revealObserver = new IntersectionObserver(
       (entries) => {
@@ -915,26 +1420,63 @@ function HeroBrand() {
 
           const target = entry.target as HTMLElement
           revealObserver.unobserve(target)
+
+          const siblings = target.parentElement ? Array.from(target.parentElement.children) : []
+          const order = Math.max(0, siblings.indexOf(target))
+
           reveals.push(
             animate(target, {
               opacity: [0, 1],
-              translateY: [24, 0],
+              translateY: [22, 0],
               duration: 520,
               ease: 'outQuad',
-              delay: (revealOrder.get(target) ?? 0) * 80,
+              delay: order * 70,
             }),
           )
         })
       },
-      { threshold: 0.18, rootMargin: '0px 0px -40px 0px' },
+      { threshold: 0.16, rootMargin: '0px 0px -60px 0px' },
     )
 
-    revealOrder.forEach((_index, target) => revealObserver.observe(target))
+    pick('.hero__reveal').forEach((target) => revealObserver.observe(target))
+
+    /*
+     * Morph guiado por scroll: la laptop se reduce y se desplaza a la izquierda
+     * mientras su gemela vertical aparece. Solo en escritorio.
+     */
+    let frame = 0
+    const desktop = window.matchMedia('(min-width: 961px)')
+
+    const applyMorph = () => {
+      frame = 0
+
+      if (!desktop.matches) {
+        root.style.setProperty('--morph', '0')
+        return
+      }
+
+      const progress = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.62)))
+      root.style.setProperty('--morph', progress.toFixed(3))
+    }
+
+    const onScroll = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(applyMorph)
+    }
+
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
 
     return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
       revealObserver.disconnect()
       reveals.forEach((animation) => animation.revert())
       animations.forEach((animation) => animation.revert())
+      root.classList.remove('hero--motion')
+      root.style.removeProperty('--morph')
     }
   }, [])
 
@@ -971,130 +1513,236 @@ function HeroBrand() {
 
         <div className="hero__copy">
           <h1 className="hero__title" id="inicio">
-            <span className="hero__title-line">ARISTA</span>
-            <span className="hero__title-line">DARK</span>
+            <span className="hero__title-line">Ideas que</span>
+            <span className="hero__title-line">se vuelven</span>
+            <span className="hero__title-line">sistemas</span>
           </h1>
 
           <p className="hero__lead">
-            Ingeniería de producto sobre negro absoluto: interfaces que se leen en un vistazo y
-            sistemas que no se rompen.
+            Diseñamos y construimos sitios, paneles y sistemas completos. Una sola conversación para
+            pasar de la idea a algo que ya está online, funcionando y listo para crecer.
           </p>
 
-          <button type="button" className="hero__cta">
-            DISCOVER
-            <ArrowIcon />
-          </button>
+          <div className="hero__copy-actions">
+            <a className="hero__cta" href="#proceso">
+              DISCOVER
+              <ArrowIcon />
+            </a>
+            <a className="hero__link" href="#servicios">
+              Ver servicios
+            </a>
+          </div>
         </div>
 
-        <figure className="hero__media hero__media--laptop">
-          <Laptop />
+        <figure
+          className="hero__stage"
+          role="img"
+          aria-label="Laptop con un editor de código que, al hacer scroll, se reduce a un celular y se desplaza a la izquierda"
+        >
+          <div className="hero__device">
+            <Laptop />
+            <Phone />
+          </div>
         </figure>
 
         <SocialRail className="hero__socials" />
       </div>
 
-      <div className="hero__details">
-        <article className="hero__detail">
-          <h2 className="hero__detail-title">Light Style</h2>
-          <p className="hero__detail-text">
-            Interfaces claras, jerarquía visible y cero ruido: cada elemento justifica su lugar en
-            la pantalla.
-          </p>
-        </article>
+      <section className="hero__band hero__band--dark" id="proceso" aria-labelledby="proceso-title">
+        <div className="hero__band-inner">
+          <header className="hero__band-head hero__reveal">
+            <h2 className="hero__band-title" id="proceso-title">
+              De la conversación al producto.
+            </h2>
+            <p className="hero__band-text">
+              Tres pasos, sin capas de más: entendemos el problema, lo diseñamos y lo publicamos.
+            </p>
+          </header>
 
-        <article className="hero__detail">
-          <h2 className="hero__detail-title">Minimalist</h2>
-          <p className="hero__detail-text">
-            Sistemas mínimos, precisos y medibles. Menos piezas para mantener, menos formas de
-            fallar.
-          </p>
-        </article>
-      </div>
+          <ol className="hero__steps">
+            {PROCESS.map(({ mark, title, text }) => (
+              <li key={mark} className="hero__step hero__reveal">
+                <span className="hero__step-mark">{mark}</span>
+                <h3 className="hero__step-title">{title}</h3>
+                <p className="hero__step-text">{text}</p>
+              </li>
+            ))}
+          </ol>
 
-      <section className="hero__below" aria-label="Arista Dark">
-        <ol className="hero__below-index">
-          {PILLARS.map(({ mark, label }, position) => (
-            <li
-              key={mark}
-              className={
-                position === 0
-                  ? 'hero__below-index-item hero__below-index-item--active'
-                  : 'hero__below-index-item'
-              }
-            >
-              <span className="hero__below-index-mark">{mark}</span>
-              <span className="hero__below-index-label">{label}</span>
-            </li>
-          ))}
-        </ol>
-
-        <div className="hero__below-body">
-          <p className="hero__below-eyebrow">AristaSystems — Estudio de producto</p>
-
-          <h2 className="hero__below-title">
-            <span className="hero__below-title-line">ARISTA</span>
-            <span className="hero__below-title-line">DARK</span>
-          </h2>
-
-          <div className="hero__below-columns">
-            <article className="hero__below-column">
-              <h3 className="hero__below-column-title">Producto</h3>
-              <p className="hero__below-column-text">
-                Del brief al deploy: definimos el alcance, dibujamos el flujo y lo llevamos a
-                producción sin capas de más ni decisiones sin dueño.
-              </p>
-            </article>
-
-            <article className="hero__below-column">
-              <h3 className="hero__below-column-title">Sistemas</h3>
-              <p className="hero__below-column-text">
-                Tokens, componentes y contratos tipados. Una base que escala con el equipo y no
-                contra él, con cada patrón documentado en el código.
-              </p>
-            </article>
-          </div>
-
-          <button type="button" className="hero__cta">
-            DISCOVER
-            <ArrowIcon />
-          </button>
-        </div>
-
-        <SocialRail className="hero__below-socials" />
-      </section>
-
-      <section className="hero__sections" aria-label="Método de trabajo">
-        <div className="hero__sections-head hero__reveal">
-          <p className="hero__below-eyebrow">AristaSystems — Método</p>
-          <h2 className="hero__sections-title">Menos superficie. Más producto.</h2>
-        </div>
-
-        <div className="hero__cards">
-          {SECTIONS.map(({ mark, title, text, icon: Icon }) => (
-            <article key={mark} className="hero__section-card hero__reveal">
-              <span className="hero__section-icon">
-                <Icon />
-              </span>
-              <h3 className="hero__section-title">
-                {title}
-                <span className="hero__section-mark">{mark}</span>
-              </h3>
-              <p className="hero__section-text">{text}</p>
-            </article>
-          ))}
-        </div>
-
-        <div className="hero__stack hero__reveal">
-          <p className="hero__stack-label">Stack</p>
-          <ul className="hero__stack-list">
-            {STACK.map((item) => (
-              <li key={item} className="hero__stack-item">
+          <ul className="hero__highlights hero__reveal">
+            {HIGHLIGHTS.map((item) => (
+              <li key={item} className="hero__highlight">
                 {item}
               </li>
             ))}
           </ul>
         </div>
       </section>
+
+      <section className="hero__band hero__band--light" id="servicios" aria-labelledby="servicios-title">
+        <div className="hero__band-inner">
+          <header className="hero__band-head hero__reveal">
+            <h2 className="hero__band-title" id="servicios-title">
+              Herramientas para cada proyecto.
+            </h2>
+            <p className="hero__band-text">
+              Un punto de partida para cada etapa. Todos los planes se ajustan al alcance real antes
+              de firmar nada.
+            </p>
+          </header>
+
+          <div className="hero__plans">
+            {PLANS.map((plan) => (
+              <article
+                key={plan.name}
+                className={plan.featured ? 'hero__plan hero__plan--featured hero__reveal' : 'hero__plan hero__reveal'}
+              >
+                <div className="hero__plan-head">
+                  <h3 className="hero__plan-name">{plan.name}</h3>
+                  {plan.featured ? <span className="hero__plan-badge">Más elegida</span> : null}
+                </div>
+                <p className="hero__plan-summary">{plan.summary}</p>
+
+                <ul className="hero__plan-list">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="hero__plan-item">
+                      <CheckIcon />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+
+                <a
+                  className={plan.featured ? 'hero__cta hero__plan-cta' : 'hero__cta hero__cta--ghost hero__plan-cta'}
+                  href="#contacto"
+                >
+                  Solicitar propuesta
+                </a>
+              </article>
+            ))}
+          </div>
+
+          <ul className="hero__mosaic">
+            {TILES.map(({ name, note }) => (
+              <li key={name} className="hero__tile hero__reveal">
+                <p className="hero__tile-name">{name}</p>
+                <p className="hero__tile-note">{note}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="hero__band hero__band--dark" id="modulos" aria-labelledby="modulos-title">
+        <div className="hero__band-inner">
+          <header className="hero__band-head hero__reveal">
+            <h2 className="hero__band-title" id="modulos-title">
+              Módulos que se activan cuando hacen falta.
+            </h2>
+            <p className="hero__band-text">
+              Nada de más desde el día uno. Cada módulo se suma cuando el proyecto lo pide, sin
+              rehacer lo que ya funciona.
+            </p>
+          </header>
+
+          <ul className="hero__modules">
+            {MODULES.map(({ name, text }) => (
+              <li key={name} className="hero__module hero__reveal">
+                <h3 className="hero__module-name">
+                  <span className="hero__module-dot" aria-hidden="true" />
+                  {name}
+                </h3>
+                <p className="hero__module-text">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="hero__band hero__band--light" id="contacto" aria-labelledby="contacto-title">
+        <div className="hero__band-inner">
+          <div className="hero__final hero__reveal">
+            <h2 className="hero__final-title" id="contacto-title">
+              Tu idea, online. Ahora es el momento.
+            </h2>
+            <p className="hero__final-text">
+              Cuéntanos qué necesitas y te decimos cómo lo haríamos: alcance, tiempos y lo que no
+              hace falta construir.
+            </p>
+
+            <div className="hero__final-actions">
+              <a className="hero__cta" href="mailto:hola@aristasystems.com">
+                Obtener oferta
+                <ArrowIcon />
+              </a>
+              <a className="hero__link" href="#servicios">
+                Ver servicios
+              </a>
+            </div>
+          </div>
+
+          <div className="hero__faq hero__reveal">
+            {FAQ.map(({ q, a }) => (
+              <details key={q} className="hero__faq-item">
+                <summary>
+                  {q}
+                  <span className="hero__faq-toggle" aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <p className="hero__faq-answer">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="hero__footer">
+        <div className="hero__footer-inner">
+          <div className="hero__footer-brand">
+            <a className="hero__logo" href="#inicio">
+              Arista<span className="hero__logo-suffix">Systems</span>
+            </a>
+            <p className="hero__footer-text">
+              Diseño y sistemas para proyectos que necesitan estar online y funcionar.
+            </p>
+          </div>
+
+          <nav aria-label="Enlaces del pie">
+            <p className="hero__footer-label">Navegación</p>
+            <ul className="hero__footer-list">
+              <li>
+                <a href="#proceso">Proceso</a>
+              </li>
+              <li>
+                <a href="#servicios">Servicios</a>
+              </li>
+              <li>
+                <a href="#modulos">Módulos</a>
+              </li>
+              <li>
+                <a href="#contacto">Contacto</a>
+              </li>
+            </ul>
+          </nav>
+
+          <div>
+            <p className="hero__footer-label">Contacto</p>
+            <ul className="hero__footer-list">
+              <li>
+                <a href="mailto:hola@aristasystems.com">hola@aristasystems.com</a>
+              </li>
+              <li>Propuestas por correo</li>
+              <li>Lunes a viernes</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="hero__footer-legal">
+          <span>© 2026 AristaSystems</span>
+          <span>Diseño y desarrollo propios</span>
+        </div>
+      </footer>
     </main>
   )
 }
