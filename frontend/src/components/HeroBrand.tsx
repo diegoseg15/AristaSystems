@@ -144,13 +144,21 @@ const FAQ = [
  * Estilos del componente. Se inyectan aquí porque el alcance de este cambio es
  * únicamente este archivo; la base de la página vive en App.css.
  *
- * El "transformador" recorre cinco etapas con el scroll, sin keyframes:
+ * El "transformador" recorre diez etapas con el scroll, sin keyframes:
  * las piezas leen variables que escribe el efecto de scroll.
- *   Etapa 1 Laptop          --morph 0
- *   Etapa 2 Despiece        0    -> 0.25   (--s1) las piezas se separan
- *   Etapa 3 Transformación  0.25 -> 0.75   (--s2) giran y se reacomodan
- *   Etapa 4 Ensamblaje      0.75 -> 0.95   (--s3) encajan en el celular
- *   Etapa 5 Celular         --morph 1
+ *   0.00 - 0.10  laptop quieta, nada se mueve          --s1 0
+ *   0.10 - 0.20  la tapa empieza a abrirse              \
+ *   0.20 - 0.30  el teclado empieza a levantarse         > --s1 0 -> 1
+ *   0.30 - 0.40  las piezas se separan                  /
+ *   0.40 - 0.50  las piezas giran en el aire            \
+ *   0.50 - 0.62  las piezas se reposicionan              > --s2 0 -> 1
+ *   0.62 - 0.75  se arma el cuerpo del celular          \
+ *   0.75 - 0.85  pantalla y detalles                     > --s3 0 -> 1
+ *   0.85 - 0.97  detalles finales, celular casi listo   /
+ *   0.97 - 1.00  celular completo y estable             --morph 1
+ * El progreso se mide contra el panel de proceso: llega a 1 cuando su centro
+ * queda centrado en pantalla, así el celular acaba de armarse justo cuando
+ * el panel entra al medio de la vista.
  *   --morph  : progreso global, para el copy y el viaje al panel.
  *   --tumble : campana de --s2; da el giro máximo a mitad del recorrido.
  *   --travel : 0 -> 1 para el desplazamiento final al panel de proceso.
@@ -1972,13 +1980,25 @@ function HeroBrand() {
     pick('.hero__reveal').forEach((target) => revealObserver.observe(target))
 
     /*
-     * Cinco etapas sobre el progreso del scroll. Cada tramo se suaviza con
-     * smoothstep y queda clavado en 1 al salir, así el CSS puede sumar los
-     * aportes de las etapas ya completadas sin volver a calcular nada.
+     * Diez etapas sobre el progreso del scroll. El progreso se mide contra el
+     * panel de proceso: 0 en la cabecera y 1 cuando el centro del panel queda
+     * centrado en pantalla, así el celular acaba de armarse justo cuando el
+     * panel entra al medio. Cada tramo se suaviza con smoothstep y queda
+     * clavado en 1 al salir, así el CSS puede sumar los aportes de las etapas
+     * ya completadas sin volver a calcular nada.
      */
-    const STAGE_PIECE = 0.25
-    const STAGE_MORPH = 0.75
-    const STAGE_SETTLE = 0.95
+    const STAGE = {
+      idle: 0.1,
+      lid: 0.2,
+      keys: 0.3,
+      apart: 0.4,
+      tumble: 0.5,
+      reposition: 0.62,
+      body: 0.75,
+      screen: 0.85,
+      detail: 0.97,
+      done: 1,
+    } as const
     const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
     const stage = (value: number, from: number, to: number) => {
       const t = clamp01((value - from) / (to - from))
@@ -1987,6 +2007,8 @@ function HeroBrand() {
     const MORPH_VARS = ['--morph', '--travel', '--s1', '--s2', '--s3', '--tumble'] as const
 
     let frame = 0
+    /* Centro del panel de proceso en coordenadas del documento (px). */
+    let processCenterY = 0
     const desktop = window.matchMedia('(min-width: 961px)')
     const stageEl = root.querySelector<HTMLElement>('.hero__stage')
     const processInner = root.querySelector<HTMLElement>('#proceso .hero__band-inner')
@@ -1998,6 +2020,7 @@ function HeroBrand() {
      */
     const measure = () => {
       if (!desktop.matches || !stageEl || !processInner) {
+        processCenterY = 0
         root.style.removeProperty('--stage-shift-x')
         root.style.removeProperty('--stage-shift-y')
         root.style.removeProperty('--device-clearance')
@@ -2009,6 +2032,9 @@ function HeroBrand() {
 
       const stageRect = stageEl.getBoundingClientRect()
       const bandRect = processInner.getBoundingClientRect()
+
+      /* Centro del panel en el documento: allí el progreso debe llegar a 1. */
+      processCenterY = bandRect.top + bandRect.height / 2 + window.scrollY
 
       MORPH_VARS.forEach((name, index) => {
         const value = saved[index]
@@ -2039,12 +2065,33 @@ function HeroBrand() {
         return
       }
 
-      const span = window.innerHeight * 0.24
-      const progress = clamp01((window.scrollY - 24) / span)
-      const travel = clamp01((progress - 0.72) / 0.28)
-      const despiece = stage(progress, 0, STAGE_PIECE)
-      const morphing = stage(progress, STAGE_PIECE, STAGE_MORPH)
-      const assembly = stage(progress, STAGE_MORPH, STAGE_SETTLE)
+      /*
+       * El recorrido termina cuando el panel de proceso queda centrado, con un
+       * mínimo de 0.8 viewports para que el morph nunca sea un salto.
+       */
+      const viewport = window.innerHeight
+      const start = 24
+      const centerScroll = processCenterY > 0 ? processCenterY - viewport / 2 : 0
+      const span = Math.max(viewport * 0.8, centerScroll - start)
+      const progress = clamp01((window.scrollY - start) / span)
+
+      /*
+       * Cada etapa aporta un tramo del recorrido de su variable con su propio
+       * smoothstep, así hay pausas visibles entre fases (tapa, teclado, giro,
+       * cuerpo, pantalla, detalles) en lugar de un único deslizamiento.
+       */
+      const despiece =
+        stage(progress, STAGE.idle, STAGE.lid) * 0.34 +
+        stage(progress, STAGE.lid, STAGE.keys) * 0.33 +
+        stage(progress, STAGE.keys, STAGE.apart) * 0.33
+      const morphing =
+        stage(progress, STAGE.apart, STAGE.tumble) * 0.5 +
+        stage(progress, STAGE.tumble, STAGE.reposition) * 0.5
+      const assembly =
+        stage(progress, STAGE.reposition, STAGE.body) * 0.45 +
+        stage(progress, STAGE.body, STAGE.screen) * 0.35 +
+        stage(progress, STAGE.screen, STAGE.detail) * 0.2
+      const travel = stage(progress, 0.72, STAGE.done)
 
       morphTarget.style.setProperty('--morph', progress.toFixed(3))
       morphTarget.style.setProperty('--travel', travel.toFixed(3))
@@ -2065,6 +2112,15 @@ function HeroBrand() {
       onScroll()
     }
 
+    /*
+     * Las fuentes y los cambios de contenido alteran la altura del panel
+     * después del montaje; se vuelve a medir cuando el documento cambia de
+     * tamaño para no perder la sincronía entre el celular y #proceso.
+     */
+    const layoutObserver = new ResizeObserver(onResize)
+
+    layoutObserver.observe(document.body)
+
     measure()
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -2073,6 +2129,7 @@ function HeroBrand() {
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
+      layoutObserver.disconnect()
       if (frame) window.cancelAnimationFrame(frame)
       revealObserver.disconnect()
       reveals.forEach((animation) => animation.revert())
