@@ -9,24 +9,19 @@ const SOCIALS = [
   { label: 'Instagram', href: 'https://www.instagram.com/', icon: InstagramIcon },
 ] as const
 
-type SegmentTone = 'orange' | 'white' | 'gray' | 'yellow'
+/* Filas del sidebar del panel: solo anchos, todo lo demás es skeleton. */
+const RAIL_ROWS = [64, 50, 72, 44, 58] as const
 
-type Segment = readonly [width: number, tone: SegmentTone]
+/* Filas de la lista de módulos del panel. */
+const MODULE_ROWS = [74, 58, 66] as const
 
-type CodeLine = { readonly indent: boolean; readonly segments: readonly Segment[] }
+/* Alturas del gráfico de barras del panel. */
+const CHART_BARS = [38, 62, 47, 84, 56, 71, 44] as const
 
-const SCREEN_LINES: readonly CodeLine[] = [
-  { indent: false, segments: [[26, 'orange'], [14, 'white'], [9, 'gray']] },
-  { indent: true, segments: [[18, 'white'], [22, 'gray']] },
-  { indent: true, segments: [[10, 'yellow'], [26, 'white']] },
-  { indent: true, segments: [[30, 'gray'], [10, 'orange']] },
-  { indent: false, segments: [[16, 'gray'], [32, 'white']] },
-  { indent: true, segments: [[22, 'white'], [12, 'yellow'], [7, 'gray']] },
-  { indent: true, segments: [[11, 'orange'], [27, 'gray']] },
-  { indent: false, segments: [[36, 'white'], [9, 'gray']] },
-]
+const ACTIONS = ['Deposit', 'Buy', 'Swap', 'More'] as const
 
-const PHONE_LINES = SCREEN_LINES.slice(0, 6)
+/* Tonos de los iconos de la lista de transacciones. */
+const TRANSACTIONS = ['orange', 'yellow', 'wine', 'dim'] as const
 
 type Plan = {
   readonly name: string
@@ -39,7 +34,7 @@ type Plan = {
 const PLANS: readonly Plan[] = [
   {
     name: 'Sitio corporativo',
-    price: '$1,200',
+    price: '$120/mes',
     summary: 'La cara pública de tu empresa, construida para posicionar y convertir.',
     features: [
       'Diseño exclusivo, sin plantilla',
@@ -50,7 +45,7 @@ const PLANS: readonly Plan[] = [
   },
   {
     name: 'Tienda online',
-    price: '$2,500',
+    price: '$250/mes',
     summary: 'Vende desde el primer día con carrito, pagos y control de stock.',
     features: [
       'Carrito y checkout propios',
@@ -61,7 +56,7 @@ const PLANS: readonly Plan[] = [
   },
   {
     name: 'Panel de administración',
-    price: '$3,800',
+    price: '$380/mes',
     summary: 'El centro de control de la operación: datos, usuarios y permisos.',
     features: [
       'Roles y accesos por área',
@@ -73,7 +68,7 @@ const PLANS: readonly Plan[] = [
   },
   {
     name: 'App móvil',
-    price: '$4,500',
+    price: '$450/mes',
     summary: 'Tu servicio en el bolsillo del cliente, sincronizado con el panel.',
     features: ['Android e iOS', 'Notificaciones push', 'Uso sin conexión', 'Publicación en tiendas'],
   },
@@ -148,6 +143,14 @@ const FAQ = [
 /*
  * Estilos del componente. Se inyectan aquí porque el alcance de este cambio es
  * únicamente este archivo; la base de la página vive en App.css.
+ *
+ * El "transformador" (laptop -> celular) no usa keyframes ni JS por frame:
+ * las piezas leen dos variables que escribe el efecto de scroll.
+ *   --morph : 0 = laptop abierta, 1 = celular.
+ *   --swing : 0 en los extremos, 1 a mitad del recorrido; despega las piezas
+ *             para que la transformación se lea como un mecanismo.
+ * Solo se interpolan width/height/top de tres marcos y transform/opacity del
+ * resto: el subárbol tiene menos de cuarenta nodos.
  */
 const COMPONENT_CSS = `
 /* ---------- Página ---------- */
@@ -155,6 +158,7 @@ const COMPONENT_CSS = `
 .hero {
   --hero-pad: clamp(1.25rem, 3vw, 2.5rem);
   --morph: 0;
+  --swing: 0;
   gap: 0;
 }
 
@@ -168,7 +172,8 @@ const COMPONENT_CSS = `
 }
 
 .hero__copy {
-  opacity: calc(1 - var(--morph) * 0.4);
+  opacity: calc(1 - var(--morph) * 0.5);
+  transform: translate3d(calc(var(--morph) * -1.25rem), 0, 0);
 }
 
 .hero__copy-actions {
@@ -210,169 +215,380 @@ const COMPONENT_CSS = `
   color: var(--brand-black);
 }
 
-/* ---------- Escenario: laptop que se vuelve celular ---------- */
+/* ---------- Escenario ---------- */
 
 .hero__stage {
   position: relative;
   justify-self: end;
-  width: min(42rem, 100%);
-  aspect-ratio: 16 / 10;
+  width: min(100%, 34rem);
+  aspect-ratio: 1 / 0.96;
   margin: 0;
-  transform: translate3d(calc(var(--morph) * -30vw), calc(var(--morph) * 6vh), 0)
-    scale(calc(1 - var(--morph) * 0.5));
+  transform: translate3d(calc(var(--morph) * -24vw), calc(var(--morph) * -1vh), 0)
+    scale(calc(1 - var(--morph) * 0.05));
   transform-origin: 50% 50%;
 }
 
 .hero__device {
   position: relative;
-  display: grid;
-  place-items: center;
   width: 100%;
   height: 100%;
 }
 
-.laptop,
-.phone {
-  grid-area: 1 / 1;
-}
-
-.laptop {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 86%;
-  max-width: 34rem;
-  perspective: 1000px;
-  opacity: calc(1 - var(--morph) * 2.4);
-}
-
-.laptop__lid {
-  position: relative;
-  flex: none;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  padding: 2.4%;
-  border: 1px solid rgba(249, 249, 249, 0.26);
-  border-radius: var(--radius-md);
-  background: var(--brand-black);
-  box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.95);
-  transform-origin: 50% 100%;
-  transform-style: preserve-3d;
-}
-
-.laptop__cam {
+.rig {
   position: absolute;
-  top: 1%;
+  inset: 0;
+}
+
+/* --- Tapa / pantalla --- */
+
+.rig__lid-wrap {
+  position: absolute;
   left: 50%;
-  width: 0.25rem;
-  height: 0.25rem;
-  border-radius: 50%;
+  top: calc(13% + var(--morph) * 3%);
+  width: calc(84% - var(--morph) * 54%);
+  height: calc(55% + var(--morph) * 7%);
+  perspective: 1200px;
+  transform: translate(-50%, calc(var(--swing) * -1.5%)) rotate(calc(var(--swing) * -2.5deg));
+}
+
+.rig__lid {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 2.6%;
+  border: 1px solid rgba(249, 249, 249, 0.22);
+  border-radius: calc(12px + var(--morph) * 4px);
   background: var(--brand-black);
-  box-shadow: 0 0 0 1px rgba(249, 249, 249, 0.24);
+  box-shadow: 0 22px 38px -26px rgba(0, 0, 0, 0.95);
+  transform-origin: 50% 100%;
+}
+
+.rig__cam {
+  position: absolute;
+  top: calc(2.4% - var(--morph) * 1%);
+  left: 50%;
+  z-index: 2;
+  width: calc(0.3rem + var(--morph) * 26%);
+  height: calc(0.3rem + var(--morph) * 0.85rem);
+  border-radius: 999px;
+  background: var(--brand-black);
+  box-shadow: 0 0 0 1px rgba(249, 249, 249, 0.2);
   transform: translateX(-50%);
 }
 
-.laptop__screen {
+.rig__screen {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
   width: 100%;
   height: 100%;
-  padding: 4%;
   overflow: hidden;
   border-radius: var(--radius-sm);
   background: var(--brand-black);
+  isolation: isolate;
 }
 
-.dev-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  flex: none;
-}
+/* --- Base, teclado y bisagra --- */
 
-.dev-dot {
-  width: 0.3125rem;
-  height: 0.3125rem;
-  border-radius: 50%;
-  background: rgba(249, 249, 249, 0.26);
-}
-
-.dev-dot--accent {
-  background: var(--brand-orange);
-}
-
-.dev-tab {
-  width: 22%;
-  height: 0.3125rem;
-  margin-left: auto;
+.rig__hinge {
+  position: absolute;
+  left: 50%;
+  top: calc(68% + var(--morph) * 10%);
+  width: calc(78% - var(--morph) * 48%);
+  height: 0.25rem;
   border-radius: 999px;
-  background: rgba(249, 249, 249, 0.16);
+  background: rgba(249, 249, 249, 0.24);
+  opacity: clamp(0, calc(1 - var(--swing) * 2.4), 1);
+  transform: translateX(-50%) scaleY(calc(1 - var(--morph)));
 }
 
-.dev-code {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 0.5rem;
-  min-height: 0;
-  padding-top: 1%;
+.rig__deck-wrap {
+  position: absolute;
+  left: 50%;
+  top: calc(68.5% + var(--morph) * 9.5%);
+  width: calc(96% - var(--morph) * 66%);
+  height: calc(13% - var(--morph) * 10.2%);
+  transform: translate(-50%, calc(var(--swing) * 1.5%)) rotate(calc(var(--swing) * 2.5deg));
 }
 
-.dev-line {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  height: 0.375rem;
-  transform-origin: 0 50%;
-}
-
-.dev-line--indent {
-  padding-left: 9%;
-}
-
-.dev-seg {
-  flex: 0 0 auto;
+.rig__deck {
+  position: relative;
+  width: 100%;
   height: 100%;
-  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(249, 249, 249, 0.16);
+  border-radius: calc(var(--morph) * 16px) calc(var(--morph) * 16px) var(--radius-md)
+    var(--radius-md);
+  background: var(--brand-black);
+  box-shadow: 0 24px 32px -26px rgba(0, 0, 0, 0.95);
+  opacity: clamp(0, calc(1 - (var(--morph) - 0.32) * 3), 1);
 }
 
-.dev-seg--orange {
+.rig__keys {
+  position: absolute;
+  top: 18%;
+  left: 5%;
+  right: 5%;
+  height: 42%;
+  border-radius: var(--radius-sm);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(249, 249, 249, 0.16) 0 0.5rem, transparent 0.5rem 0.85rem),
+    repeating-linear-gradient(0deg, rgba(249, 249, 249, 0.1) 0 0.25rem, transparent 0.25rem 0.55rem);
+  opacity: clamp(0, calc(1 - var(--morph) * 4), 1);
+}
+
+.rig__pad {
+  position: absolute;
+  bottom: 9%;
+  left: 50%;
+  width: 24%;
+  height: 26%;
+  border: 1px solid rgba(249, 249, 249, 0.24);
+  border-radius: var(--radius-sm);
+  transform: translateX(-50%);
+  opacity: clamp(0, calc(1 - var(--morph) * 4), 1);
+}
+
+.rig__home {
+  position: absolute;
+  left: 50%;
+  bottom: 26%;
+  width: 38%;
+  height: 0.1875rem;
+  border-radius: 999px;
+  background: rgba(249, 249, 249, 0.42);
+  transform: translateX(-50%) scaleX(clamp(0, calc((var(--morph) - 0.68) * 3.2), 1));
+}
+
+.rig__glow {
+  position: absolute;
+  left: 50%;
+  top: calc(64% + var(--morph) * 9%);
+  width: calc(66% - var(--morph) * 38%);
+  height: calc(11% - var(--morph) * 5%);
+  border-radius: 999px;
+  background: var(--brand-orange);
+  filter: blur(34px);
+  opacity: 0.34;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ---------- Bloques skeleton ---------- */
+
+.sk {
+  display: block;
+  flex: none;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  background: rgba(249, 249, 249, 0.14);
+}
+
+.sk--dim {
+  background: rgba(249, 249, 249, 0.09);
+}
+
+.sk--mid {
+  background: rgba(249, 249, 249, 0.17);
+}
+
+.sk--lit {
+  background: rgba(249, 249, 249, 0.3);
+}
+
+.sk--orange {
   background: var(--brand-orange);
 }
 
-.dev-seg--white {
-  background: rgba(249, 249, 249, 0.82);
-}
-
-.dev-seg--gray {
-  background: rgba(100, 100, 100, 0.95);
-}
-
-.dev-seg--yellow {
+.sk--yellow {
   background: var(--brand-yellow);
 }
 
-.laptop__cursor {
+.sk--wine {
+  background: var(--brand-wine);
+}
+
+.sk-h-xs {
+  height: 0.1875rem;
+  border-radius: 999px;
+}
+
+.sk-h-sm {
+  height: 0.25rem;
+  border-radius: 999px;
+}
+
+.sk-h-md {
+  height: 0.4375rem;
+  border-radius: 999px;
+}
+
+.sk-h-lg {
+  height: 0.75rem;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Skeleton del panel (laptop) ---------- */
+
+.sk-dash {
   position: absolute;
-  left: 4%;
-  bottom: 20%;
-  width: 0.375rem;
-  height: 0.5625rem;
-  border-radius: 1px;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 22% minmax(0, 1fr);
+  gap: 3.5%;
+  padding: 4%;
+  opacity: clamp(0, calc(1 - (var(--morph) - 0.44) * 16), 1);
+  transform: translateY(calc(var(--morph) * -14%));
+}
+
+.sk-dash__rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  padding-right: 0.4rem;
+  border-right: 1px solid rgba(249, 249, 249, 0.08);
+}
+
+.sk-dash__mark {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: var(--radius-sm);
   background: var(--brand-orange);
 }
 
-.dev-status {
+.sk-dash__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+
+.sk-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.sk-nav__dot {
   flex: none;
-  height: 0.1875rem;
-  overflow: hidden;
-  border-radius: 999px;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 3px;
   background: rgba(249, 249, 249, 0.16);
 }
 
-.dev-status-fill {
+.sk-nav--on .sk-nav__dot {
+  background: var(--brand-orange);
+}
+
+.sk-nav .sk {
+  flex: 0 1 auto;
+}
+
+.sk-dash__foot {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: auto;
+  min-width: 0;
+}
+
+.sk-dash__avatar {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: rgba(249, 249, 249, 0.24);
+}
+
+.sk-dash__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.sk-dash__top {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sk-dash__search {
+  flex: 1;
+  height: 0.6875rem;
+  border-radius: 999px;
+  background: rgba(249, 249, 249, 0.08);
+}
+
+.sk-dash__hero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.1rem;
+}
+
+.sk-dash__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.sk-cardbox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.45rem;
+  border: 1px solid rgba(249, 249, 249, 0.07);
+  border-radius: var(--radius-md);
+  background: rgba(249, 249, 249, 0.04);
+}
+
+.sk-cardbox__row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.sk-cardbox__dot {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: rgba(249, 249, 249, 0.22);
+}
+
+.sk-dash__chart {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-end;
+  gap: 0.3rem;
+  min-height: 1.5rem;
+  padding: 0.45rem 0.45rem 0;
+  overflow: hidden;
+  border: 1px solid rgba(249, 249, 249, 0.07);
+  border-radius: var(--radius-md);
+  background: rgba(249, 249, 249, 0.03);
+}
+
+.sk-dash__chart span {
+  flex: 1 1 0;
+  border-radius: 3px 3px 0 0;
+  background: rgba(249, 249, 249, 0.16);
+}
+
+.sk-dash__chart span:nth-child(4) {
+  background: var(--brand-orange);
+}
+
+.sk-bar {
+  height: 0.3125rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(249, 249, 249, 0.1);
+}
+
+.sk-bar__fill {
   display: block;
   width: 100%;
   height: 100%;
@@ -382,127 +598,226 @@ const COMPONENT_CSS = `
   transform-origin: 0 50%;
 }
 
-.laptop__glow {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -6%;
-  z-index: 0;
-  height: 22%;
-  border-radius: var(--radius-md);
-  background: var(--brand-orange);
-  filter: blur(26px);
-  opacity: 0.35;
-  pointer-events: none;
-}
-
-.laptop__hinge {
-  flex: none;
-  width: 78%;
-  height: 0.1875rem;
-  border-radius: 999px;
-  background: rgba(249, 249, 249, 0.26);
-}
-
-.laptop__deck {
-  position: relative;
-  flex: none;
-  width: 108%;
-  aspect-ratio: 6 / 1;
-  margin-top: -0.125rem;
-  border: 1px solid rgba(249, 249, 249, 0.16);
-  border-top: 0;
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
-  background: var(--brand-black);
-  box-shadow: 0 26px 34px -24px rgba(0, 0, 0, 0.95);
-  transform-origin: 50% 0;
-}
-
-.laptop__deck::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 18%;
-  height: 0.25rem;
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-  background: rgba(249, 249, 249, 0.1);
-  transform: translateX(-50%);
-}
-
-.laptop__keys {
-  position: absolute;
-  top: 20%;
-  left: 6%;
-  right: 6%;
-  height: 34%;
-  border-radius: var(--radius-sm);
-  background-image:
-    repeating-linear-gradient(90deg, rgba(249, 249, 249, 0.18) 0 0.5rem, transparent 0.5rem 0.8rem),
-    repeating-linear-gradient(0deg, rgba(249, 249, 249, 0.12) 0 0.25rem, transparent 0.25rem 0.5rem);
-  opacity: 0.8;
-}
-
-.laptop__trackpad {
-  position: absolute;
-  bottom: 8%;
-  left: 50%;
-  width: 26%;
-  height: 24%;
-  border: 1px solid rgba(249, 249, 249, 0.26);
-  border-radius: var(--radius-sm);
-  transform: translateX(-50%);
-}
-
-.phone {
-  position: relative;
+.sk-dash__mods {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 96%;
-  aspect-ratio: 9 / 16;
-  padding: 0.375rem;
-  border: 1px solid rgba(249, 249, 249, 0.28);
-  border-radius: var(--radius-lg);
-  background: var(--brand-black);
-  box-shadow: 0 24px 40px -26px rgba(0, 0, 0, 0.95);
-  opacity: calc((var(--morph) - 0.4) * 2.2);
+  gap: 0.35rem;
+  margin-top: auto;
 }
 
-.phone__screen {
+.sk-mod {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.sk-mod__icon {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 3px;
+  background: rgba(249, 249, 249, 0.2);
+}
+
+.sk-mod__icon--accent {
+  background: var(--brand-orange);
+}
+
+.sk-mod .sk {
+  flex: 0 1 auto;
+}
+
+.sk-mod__tail {
+  margin-left: auto;
+  flex: none;
+  width: 14%;
+}
+
+/* ---------- Skeleton de la app (celular) ---------- */
+
+.sk-app {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  width: 100%;
-  height: 100%;
-  padding: 0.625rem 0.5rem;
+  padding: 1.45rem 0.55rem 0.4rem;
+  opacity: clamp(0, calc((var(--morph) - 0.45) * 16), 1);
+  transform: translateY(calc((1 - var(--morph)) * 10%));
+}
+
+.sk-app__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.sk-app__signal {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.sk-dot {
+  width: 0.1875rem;
+  height: 0.1875rem;
+  border-radius: 50%;
+  background: rgba(249, 249, 249, 0.34);
+}
+
+.sk-app__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-top: 0.15rem;
+}
+
+.sk-app__num {
+  height: 1.25rem;
+  border-radius: var(--radius-sm);
+}
+
+.sk-app__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  height: 3.1rem;
+  padding: 0.5rem 0.6rem;
   overflow: hidden;
   border-radius: var(--radius-md);
-  background: var(--brand-black);
+  background: linear-gradient(118deg, #000000 0%, #c10801 46%, #f16001 76%, #d9c3ab 100%);
 }
 
-.phone__notch {
+.sk-app__chip {
+  width: 0.75rem;
+  height: 0.5rem;
+  border-radius: 3px;
+  background: rgba(253, 217, 114, 0.85);
+}
+
+.sk--cardline {
+  background: rgba(249, 249, 249, 0.62);
+}
+
+.sk-app__ring {
   position: absolute;
-  top: 0.1875rem;
-  left: 50%;
-  z-index: 1;
-  width: 30%;
+  right: -0.9rem;
+  bottom: -1.4rem;
+  width: 3.4rem;
+  height: 3.4rem;
+  border: 1px solid rgba(249, 249, 249, 0.4);
+  border-radius: 50%;
+}
+
+.sk-app__actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.2rem;
+  margin-top: 0.1rem;
+}
+
+.sk-action {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.sk-action__btn {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: rgba(249, 249, 249, 0.1);
+}
+
+.sk-action__glyph {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: rgba(249, 249, 249, 0.4);
+}
+
+.sk-action__glyph--on {
+  background: var(--brand-orange);
+}
+
+.sk-action .sk {
+  flex: none;
+}
+
+.sk-app__cashback {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid rgba(253, 217, 114, 0.42);
+  border-radius: var(--radius-md);
+  background: rgba(249, 249, 249, 0.04);
+}
+
+.sk-app__cashback .sk {
+  flex: 0 1 auto;
+}
+
+.sk-app__list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 0;
+  margin-top: 0.15rem;
+  overflow: hidden;
+}
+
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.sk-row__icon {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: var(--radius-sm);
+}
+
+.sk-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.sk-row__text .sk {
+  flex: none;
+}
+
+.sk-row__amount {
+  flex: none;
+  width: 22%;
+}
+
+.sk-app__home {
+  flex: none;
+  align-self: center;
+  width: 32%;
   height: 0.1875rem;
   border-radius: 999px;
-  background: rgba(249, 249, 249, 0.2);
-  transform: translateX(-50%);
+  background: rgba(249, 249, 249, 0.34);
 }
 
-.phone .dev-code {
-  gap: 0.375rem;
-}
-
-.phone .dev-line {
-  height: 0.25rem;
-}
-
-/* ---------- Estado inicial de las animaciones ---------- */
+/* ---------- Estado inicial de las animaciones de entrada ---------- */
 
 .hero--motion .hero__title-line,
 .hero--motion .hero__lead,
@@ -515,18 +830,13 @@ const COMPONENT_CSS = `
   opacity: 0;
 }
 
-.hero--motion .laptop__lid {
-  transform: rotateX(-54deg);
+.hero--motion .rig__lid {
+  transform: rotateX(-64deg);
 }
 
-.hero--motion .laptop__deck,
-.hero--motion .laptop__glow,
-.hero--motion .dev-line {
+.hero--motion .rig__deck,
+.hero--motion .rig__glow {
   opacity: 0;
-}
-
-.hero--motion .dev-status-fill {
-  transform: scaleX(0);
 }
 
 /* ---------- Bandas de contenido ---------- */
@@ -791,8 +1101,8 @@ const COMPONENT_CSS = `
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 2rem;
-  min-height: 8.5rem;
+  gap: 1.5rem;
+  min-height: 9.5rem;
   padding: 1.125rem;
   border: 1px solid rgba(0, 0, 0, 0.16);
   border-radius: var(--radius-md);
@@ -814,7 +1124,8 @@ const COMPONENT_CSS = `
 
 .hero__tile-note {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
   color: rgba(0, 0, 0, 0.55);
 }
 
@@ -1065,13 +1376,19 @@ const COMPONENT_CSS = `
 
 @media (min-width: 961px) {
   .hero__grid {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.04fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.02fr) auto;
   }
 }
 
 @media (min-width: 1200px) {
   .hero__stage {
-    width: min(44rem, 100%);
+    width: min(100%, 38rem);
+  }
+}
+
+@media (max-height: 780px) and (min-width: 961px) {
+  .hero__stage {
+    width: min(100%, 29rem);
   }
 }
 
@@ -1086,27 +1403,50 @@ const COMPONENT_CSS = `
 }
 
 @media (max-width: 960px) {
+  /* En pantalla angosta no hay scroll que transformar: se muestra el celular. */
+  .hero {
+    --morph: 1;
+    --swing: 0;
+  }
+
   .hero__grid {
     min-height: 0;
     padding-block: 1rem 0;
   }
 
+  .hero__copy {
+    opacity: 1;
+    transform: none;
+  }
+
   .hero__stage {
     order: 1;
-    width: 100%;
-    max-width: 34rem;
-    aspect-ratio: 16 / 10;
+    width: min(100%, 20rem);
+    aspect-ratio: 1 / 1.34;
     justify-self: center;
     transform: none;
   }
 
-  .phone {
+  .rig__lid-wrap {
+    top: 6%;
+    width: 58%;
+    height: 82%;
+  }
+
+  .rig__deck-wrap {
+    top: 88.5%;
+    width: 58%;
+    height: 3.4%;
+  }
+
+  .rig__hinge {
     display: none;
   }
 
-  .laptop {
-    width: 80%;
-    opacity: 1;
+  .rig__glow {
+    top: 84%;
+    width: 52%;
+    height: 5%;
   }
 
   .hero__socials {
@@ -1162,7 +1502,8 @@ const COMPONENT_CSS = `
 /* ---------- Movimiento reducido ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__stage {
+  .hero__stage,
+  .hero__copy {
     transform: none;
   }
 
@@ -1211,7 +1552,12 @@ function XIcon() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M8.9 8.6l6.2 6.8M15.1 8.6l-6.2 6.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d="M8.9 8.6l6.2 6.8M15.1 8.6l-6.2 6.8"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   )
 }
@@ -1228,7 +1574,14 @@ function InstagramIcon() {
 
 function ArrowIcon() {
   return (
-    <svg className="hero__cta-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+    <svg
+      className="hero__cta-arrow"
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      aria-hidden="true"
+    >
       <path
         d="M4 12h15M13 6l6 6-6 6"
         stroke="currentColor"
@@ -1254,72 +1607,169 @@ function CheckIcon() {
   )
 }
 
-function ScreenLines({ lines }: { lines: readonly CodeLine[] }) {
+/* Bloque skeleton: un rectángulo sin texto real. */
+function Sk({ className, width }: { className: string; width?: string }) {
+  return <span className={`sk ${className}`} style={width ? { width } : undefined} />
+}
+
+/* Panel de administración (estilo toko): cabecera, sidebar, tarjetas y progreso. */
+function DashSkeleton() {
   return (
-    <div className="dev-code">
-      {lines.map((line, lineIndex) => (
-        <span key={lineIndex} className={line.indent ? 'dev-line dev-line--indent' : 'dev-line'}>
-          {line.segments.map(([width, tone], segmentIndex) => (
-            <span
-              key={segmentIndex}
-              className={`dev-seg dev-seg--${tone}`}
-              style={{ width: `${width}%` }}
-            />
+    <div className="sk-dash">
+      <div className="sk-dash__rail">
+        <span className="sk-dash__mark" />
+
+        <div className="sk-dash__nav">
+          {RAIL_ROWS.map((width, index) => (
+            <span key={width} className={index === 0 ? 'sk-nav sk-nav--on' : 'sk-nav'}>
+              <span className="sk-nav__dot" />
+              <Sk className="sk-h-xs sk--mid" width={`${width}%`} />
+            </span>
           ))}
+        </div>
+
+        <div className="sk-dash__foot">
+          <span className="sk-dash__avatar" />
+          <Sk className="sk-h-xs sk--dim" width="52%" />
+        </div>
+      </div>
+
+      <div className="sk-dash__body">
+        <div className="sk-dash__top">
+          <span className="sk-dash__search" />
+          <Sk className="sk-h-sm sk--dim" width="18%" />
+          <span className="sk-dash__avatar" />
+        </div>
+
+        <div className="sk-dash__hero">
+          <Sk className="sk-h-lg sk--lit" width="62%" />
+          <Sk className="sk-h-xs sk--dim" width="42%" />
+        </div>
+
+        <div className="sk-dash__cards">
+          {[0, 1].map((card) => (
+            <span key={card} className="sk-cardbox">
+              <span className="sk-cardbox__row">
+                <span className="sk-cardbox__dot" />
+                <Sk className="sk-h-xs sk--mid" width="54%" />
+              </span>
+              <Sk className="sk-h-xs sk--dim" width="82%" />
+              <Sk className="sk-h-xs sk--dim" width="46%" />
+            </span>
+          ))}
+        </div>
+
+        <div className="sk-dash__chart">
+          {CHART_BARS.map((height) => (
+            <span key={height} style={{ height: `${height}%` }} />
+          ))}
+        </div>
+
+        <div className="sk-bar">
+          <span className="sk-bar__fill" />
+        </div>
+
+        <div className="sk-dash__mods">
+          {MODULE_ROWS.map((width, index) => (
+            <span key={width} className="sk-mod">
+              <span className={index === 0 ? 'sk-mod__icon sk-mod__icon--accent' : 'sk-mod__icon'} />
+              <Sk className="sk-h-xs sk--mid" width={`${width}%`} />
+              <Sk className="sk-h-xs sk--dim sk-mod__tail" />
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* App de pagos (estilo RedotPay): saldo, tarjeta, acciones y movimientos. */
+function AppSkeleton() {
+  return (
+    <div className="sk-app">
+      <div className="sk-app__status">
+        <Sk className="sk-h-xs sk--mid" width="16%" />
+        <span className="sk-app__signal">
+          <span className="sk-dot" />
+          <span className="sk-dot" />
+          <span className="sk-dot" />
         </span>
-      ))}
+        <Sk className="sk-h-xs sk--dim" width="18%" />
+      </div>
+
+      <div className="sk-app__head">
+        <Sk className="sk-h-xs sk--dim" width="36%" />
+        <Sk className="sk-app__num sk--lit" width="66%" />
+      </div>
+
+      <div className="sk-app__card">
+        <span className="sk-app__chip" />
+        <Sk className="sk-h-xs sk--cardline" width="52%" />
+        <Sk className="sk-h-xs sk--cardline" width="34%" />
+        <span className="sk-app__ring" />
+      </div>
+
+      <div className="sk-app__actions">
+        {ACTIONS.map((action, index) => (
+          <span key={action} className="sk-action">
+            <span className="sk-action__btn">
+              <span className={index === 0 ? 'sk-action__glyph sk-action__glyph--on' : 'sk-action__glyph'} />
+            </span>
+            <Sk className="sk-h-xs sk--mid" width="76%" />
+          </span>
+        ))}
+      </div>
+
+      <div className="sk-app__cashback">
+        <Sk className="sk-h-sm sk--yellow" width="24%" />
+        <Sk className="sk-h-xs sk--dim" width="46%" />
+      </div>
+
+      <div className="sk-app__list">
+        {TRANSACTIONS.map((tone, index) => (
+          <span key={tone} className="sk-row">
+            <span className={`sk-row__icon sk--${tone}`} />
+            <span className="sk-row__text">
+              <Sk className="sk-h-xs sk--mid" width={`${72 - index * 9}%`} />
+              <Sk className="sk-h-xs sk--dim" width={`${44 - index * 6}%`} />
+            </span>
+            <Sk className="sk-h-xs sk--mid sk-row__amount" />
+          </span>
+        ))}
+      </div>
+
+      <span className="sk-app__home" />
     </div>
   )
 }
 
-function Laptop() {
+/*
+ * El dispositivo. Tapa, bisagra y base son marcos independientes que el scroll
+ * recoloca hasta formar el celular; el teclado se apaga y la base se convierte
+ * en el borde inferior del teléfono.
+ */
+function DeviceMorph() {
   return (
-    <div className="laptop" aria-hidden="true">
-      <div className="laptop__lid">
-        <span className="laptop__cam" />
-        <div className="laptop__screen">
-          <div className="dev-bar">
-            <span className="dev-dot dev-dot--accent" />
-            <span className="dev-dot" />
-            <span className="dev-dot" />
-            <span className="dev-tab" />
-          </div>
+    <div className="rig">
+      <span className="rig__glow" />
 
-          <ScreenLines lines={SCREEN_LINES} />
-
-          <span className="laptop__cursor" />
-
-          <div className="dev-status">
-            <span className="dev-status-fill" />
+      <div className="rig__lid-wrap">
+        <div className="rig__lid">
+          <span className="rig__cam" />
+          <div className="rig__screen">
+            <DashSkeleton />
+            <AppSkeleton />
           </div>
         </div>
-        <span className="laptop__glow" />
       </div>
 
-      <span className="laptop__hinge" />
-      <div className="laptop__deck">
-        <span className="laptop__keys" />
-        <span className="laptop__trackpad" />
-      </div>
-    </div>
-  )
-}
+      <span className="rig__hinge" />
 
-function Phone() {
-  return (
-    <div className="phone" aria-hidden="true">
-      <span className="phone__notch" />
-      <div className="phone__screen">
-        <div className="dev-bar">
-          <span className="dev-dot dev-dot--accent" />
-          <span className="dev-dot" />
-          <span className="dev-tab" />
-        </div>
-
-        <ScreenLines lines={PHONE_LINES} />
-
-        <div className="dev-status">
-          <span className="dev-status-fill" />
+      <div className="rig__deck-wrap">
+        <div className="rig__deck">
+          <span className="rig__keys" />
+          <span className="rig__pad" />
+          <span className="rig__home" />
         </div>
       </div>
     </div>
@@ -1352,11 +1802,16 @@ function HeroBrand() {
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
+
+    /* Con movimiento reducido no hay animación ni transformación. */
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     root.classList.add('hero--motion')
 
     const pick = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector))
+
+    /* Las variables del morph viven en la rejilla: invalida solo esa rama. */
+    const morphTarget = root.querySelector<HTMLElement>('.hero__grid') ?? root
 
     const animations = [
       animate(pick('.hero__title-line'), {
@@ -1402,52 +1857,46 @@ function HeroBrand() {
         delay: 560,
       }),
 
-      /* Laptop: la tapa se abre, la base entra y el código se escribe. */
-      animate(pick('.laptop__lid'), {
-        rotateX: [-54, 0],
-        duration: 950,
+      /* La laptop se abre, la base entra y los skeletons respiran. */
+      animate(pick('.rig__lid'), {
+        rotateX: [-64, 0],
+        duration: 980,
         ease: 'outQuint',
         delay: 240,
       }),
-      animate(pick('.laptop__deck'), {
+      animate(pick('.rig__deck'), {
         opacity: [0, 1],
-        translateY: [10, 0],
-        scaleX: [0.9, 1],
-        duration: 700,
+        translateY: [12, 0],
+        scaleX: [0.92, 1],
+        duration: 720,
         ease: 'outQuad',
         delay: 180,
       }),
-      animate(pick('.laptop__glow'), {
-        opacity: [0, 0.5],
+      animate(pick('.rig__glow'), {
+        opacity: [0, 0.34],
         duration: 800,
         ease: 'outQuad',
         delay: 760,
       }),
-      animate(pick('.dev-line'), {
-        opacity: [0, 1],
-        scaleX: [0.25, 1],
-        duration: 320,
-        ease: 'outQuad',
-        delay: stagger(40, { start: 820 }),
-      }),
-      animate(pick('.dev-status-fill'), {
-        scaleX: [0, 1],
+      animate(pick('.rig .sk'), {
+        opacity: [0.72, 1],
         duration: 1500,
-        ease: 'inOutQuad',
-        delay: 1200,
-      }),
-      animate(pick('.laptop__cursor'), {
-        opacity: [1, 0],
-        duration: 540,
-        ease: 'linear',
+        ease: 'inOutSine',
         loop: true,
         alternate: true,
+        delay: stagger(24, { start: 700 }),
+      }),
+      animate(pick('.sk-bar__fill'), {
+        scaleX: [0, 0.72],
+        duration: 1400,
+        ease: 'inOutQuad',
+        delay: 900,
       }),
     ]
 
     /*
-     * Cada bloque marcado con .hero__reveal se revela al entrar en pantalla.
-     * El retardo usa la posición entre sus hermanos para escalonar tarjetas.
+     * Cada bloque con .hero__reveal aparece al entrar en pantalla; el retardo
+     * usa la posición entre hermanos para escalonar tarjetas y módulos.
      */
     const reveals: ReturnType<typeof animate>[] = []
     const revealObserver = new IntersectionObserver(
@@ -1478,8 +1927,9 @@ function HeroBrand() {
     pick('.hero__reveal').forEach((target) => revealObserver.observe(target))
 
     /*
-     * Morph guiado por scroll: la laptop se reduce y se desplaza a la izquierda
-     * mientras su gemela vertical aparece. Solo en escritorio.
+     * Progreso de la transformación: --morph recorre 0 -> 1 durante la primera
+     * pantalla de scroll y --swing vale 0 en los extremos y 1 a mitad, para que
+     * las piezas se separen y vuelvan a encajar. Solo escritorio.
      */
     let frame = 0
     const desktop = window.matchMedia('(min-width: 961px)')
@@ -1488,12 +1938,16 @@ function HeroBrand() {
       frame = 0
 
       if (!desktop.matches) {
-        root.style.setProperty('--morph', '0')
+        morphTarget.style.removeProperty('--morph')
+        morphTarget.style.removeProperty('--swing')
         return
       }
 
-      const progress = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.62)))
-      root.style.setProperty('--morph', progress.toFixed(3))
+      const span = window.innerHeight * 0.32
+      const progress = Math.min(1, Math.max(0, (window.scrollY - 24) / span))
+
+      morphTarget.style.setProperty('--morph', progress.toFixed(3))
+      morphTarget.style.setProperty('--swing', Math.sin(progress * Math.PI).toFixed(3))
     }
 
     const onScroll = () => {
@@ -1513,7 +1967,8 @@ function HeroBrand() {
       reveals.forEach((animation) => animation.revert())
       animations.forEach((animation) => animation.revert())
       root.classList.remove('hero--motion')
-      root.style.removeProperty('--morph')
+      morphTarget.style.removeProperty('--morph')
+      morphTarget.style.removeProperty('--swing')
     }
   }, [])
 
@@ -1541,7 +1996,9 @@ function HeroBrand() {
           {INDEX_MARKS.map((mark, position) => (
             <li
               key={mark}
-              className={position === 0 ? 'hero__index-item hero__index-item--active' : 'hero__index-item'}
+              className={
+                position === 0 ? 'hero__index-item hero__index-item--active' : 'hero__index-item'
+              }
             >
               {mark}
             </li>
@@ -1575,11 +2032,10 @@ function HeroBrand() {
         <figure
           className="hero__stage"
           role="img"
-          aria-label="Laptop con un editor de código que, al hacer scroll, se reduce a un celular y se desplaza a la izquierda"
+          aria-label="Laptop con un panel de administración dibujado en bloques que, al hacer scroll, se rearma como un celular con una app de pagos y se desplaza a la izquierda"
         >
           <div className="hero__device">
-            <Laptop />
-            <Phone />
+            <DeviceMorph />
           </div>
         </figure>
 
