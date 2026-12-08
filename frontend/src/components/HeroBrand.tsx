@@ -266,7 +266,23 @@ const COMPONENT_CSS = `
   position: absolute;
   inset: 0;
   perspective: 1400px;
-  transform: rotate(calc(var(--tumble) * 2deg));
+  transform: rotate(calc(var(--tumble) * 1.5deg));
+  transform-style: preserve-3d;
+
+  /*
+   * Puntos de partida y de llegada de cada pieza. La tapa arranca como laptop
+   * (84 x 55 %) y termina como pantalla de celular (34 x 70 %); la base pasa
+   * de 96 x 13 % a la carcasa del teléfono (36 x 72 %). Todo se interpola con
+   * --s2 en un solo lugar, así el CSS y el JS comparten los mismos números.
+   */
+  --lap-lid-w: 84%;
+  --lap-lid-h: 55%;
+  --lap-deck-w: 96%;
+  --lap-deck-h: 13%;
+  --phone-w: 34%;
+  --phone-h: 70%;
+  --phone-body-w: 36%;
+  --phone-body-h: 72%;
 }
 
 /* --- Tapa / pantalla --- */
@@ -274,25 +290,29 @@ const COMPONENT_CSS = `
 .rig__lid-wrap {
   position: absolute;
   left: 50%;
-  top: calc(13% - var(--s1) * 5% + var(--s2) * 6% + var(--s3) * 2%);
-  width: calc(84% + var(--s1) * 4% - var(--s2) * 40% - var(--s3) * 14%);
-  height: calc(55% + var(--s1) * 5% + var(--s2) * 14% - var(--s3) * 2%);
+  /* Etapa 2: la tapa sube. Etapa 3: baja al centro del teléfono. */
+  top: calc(37.5% - 7% * var(--s1) * (1 - var(--s2)) + 12.5% * var(--s2));
+  z-index: 3;
+  width: calc(var(--lap-lid-w) + var(--s2) * (var(--phone-w) - var(--lap-lid-w)));
+  height: calc(var(--lap-lid-h) + var(--s2) * (var(--phone-h) - var(--lap-lid-h)));
   perspective: 1200px;
-  transform: translate(-50%, calc(var(--s1) * -10% + var(--s2) * 2%))
-    rotate(calc(var(--s1) * -3deg + var(--tumble) * 10deg))
-    rotateY(calc(var(--tumble) * 20deg));
+  transform: translate(-50%, -50%) rotate(calc(-2deg * var(--s1) + var(--tumble) * 8deg))
+    rotateY(calc(var(--tumble) * 18deg));
+  transform-style: preserve-3d;
 }
 
 .rig__lid {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: calc(2.6% - var(--s2) * 1.8%);
+  padding: calc(2.6% - var(--s2) * 1.4%);
   border: 1px solid rgba(249, 249, 249, 0.22);
-  border-radius: calc(var(--radius-sm) + var(--s3) * 4px);
+  border-radius: calc(var(--radius-sm) + var(--s3) * 8px);
   background: var(--brand-black);
   box-shadow: 0 22px 38px -26px rgba(0, 0, 0, 0.95);
   transform-origin: 50% 100%;
+  /* -64° cerrada -> 45° despiezada -> 0° plana como pantalla del teléfono. */
+  transform: rotateX(calc(-64deg + 109deg * var(--s1) - 45deg * var(--s2)));
 }
 
 .rig__cam {
@@ -300,11 +320,12 @@ const COMPONENT_CSS = `
   top: calc(2.4% - var(--s2) * 1.6%);
   left: 50%;
   z-index: 2;
-  width: calc(0.3rem + var(--s3) * 28%);
+  width: 0.3rem;
   height: 0.3rem;
   border-radius: 999px;
   background: var(--brand-black);
   box-shadow: 0 0 0 1px rgba(249, 249, 249, 0.2);
+  opacity: clamp(0, calc(1 - var(--s3) * 2), 1);
   transform: translateX(-50%);
 }
 
@@ -313,9 +334,14 @@ const COMPONENT_CSS = `
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border-radius: calc(var(--radius-sm) + var(--s3) * 4px);
+  border-radius: calc(var(--radius-sm) + var(--s3) * 8px);
   background: var(--brand-black);
   isolation: isolate;
+}
+
+.rig__screen-content {
+  position: absolute;
+  inset: 0;
 }
 
 /* --- Base, teclado y bisagra --- */
@@ -323,35 +349,40 @@ const COMPONENT_CSS = `
 .rig__hinge {
   position: absolute;
   left: 50%;
-  top: calc(68% + var(--s2) * 10%);
-  width: calc(78% - var(--s1) * 6% - var(--s2) * 40%);
+  top: calc(65.5% + var(--s1) * 2%);
+  z-index: 2;
+  width: calc(78% - var(--s1) * 20%);
   height: 0.25rem;
   border-radius: 999px;
   background: rgba(249, 249, 249, 0.24);
-  opacity: clamp(0, calc(var(--s1) * 2.2 - var(--s2) * 2.2), 1);
-  transform: translateX(-50%) scaleY(clamp(0.2, calc(0.4 + var(--s1) * 0.6 - var(--s2)), 1));
+  opacity: clamp(0, calc(1 - var(--s1) * 1.6), 1);
+  transform: translateX(-50%);
 }
 
 .rig__deck-wrap {
   position: absolute;
   left: 50%;
-  top: calc(68.5% + var(--s1) * 4% + var(--s2) * 9%);
-  width: calc(96% - var(--s1) * 4% - var(--s2) * 56%);
-  height: calc(13% - var(--s1) * 1% - var(--s2) * 9%);
-  transform: translate(-50%, calc(var(--s1) * 45%))
-    rotate(calc(var(--s1) * 3deg - var(--tumble) * 16deg));
+  /* Etapa 2: la base se hunde. Etapa 3: sube y crece hasta el cuerpo del teléfono. */
+  top: calc(72.5% + 4% * var(--s1) * (1 - var(--s2)) - 22.5% * var(--s2));
+  z-index: 1;
+  width: calc(var(--lap-deck-w) + var(--s2) * (var(--phone-body-w) - var(--lap-deck-w)));
+  height: calc(var(--lap-deck-h) + var(--s2) * (var(--phone-body-h) - var(--lap-deck-h)));
+  transform: translate(-50%, -50%) rotate(calc(3deg * var(--s1) - var(--tumble) * 12deg))
+    rotateX(calc(-6deg * var(--s2)));
+  transform-style: preserve-3d;
 }
 
 .rig__deck {
   position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   border: 1px solid rgba(249, 249, 249, 0.16);
-  border-radius: calc(var(--s2) * 12px) calc(var(--s2) * 12px) var(--radius-md)
-    var(--radius-md);
+  border-radius: calc(var(--radius-sm) + var(--s2) * 8px);
   background: var(--brand-black);
   box-shadow: 0 24px 32px -26px rgba(0, 0, 0, 0.95);
-  opacity: clamp(0, calc(1 - var(--s3) * 2), 1);
+  /* Etapa 4: la base se disuelve dentro de la carcasa del teléfono. */
+  opacity: clamp(0, calc(1 - var(--s3) * 1.15), 1);
 }
 
 .rig__keys {
@@ -364,8 +395,9 @@ const COMPONENT_CSS = `
   background-image:
     repeating-linear-gradient(90deg, rgba(249, 249, 249, 0.16) 0 0.5rem, transparent 0.5rem 0.85rem),
     repeating-linear-gradient(0deg, rgba(249, 249, 249, 0.1) 0 0.25rem, transparent 0.25rem 0.55rem);
-  opacity: clamp(0, calc(1 - var(--s1) * 0.15 - var(--s2) * 1.8), 1);
-  transform: translateY(calc(var(--s1) * 150% + var(--s2) * 40%)) rotate(calc(var(--s1) * 3deg));
+  transform-origin: 50% 100%;
+  opacity: clamp(0, calc(1 - var(--s2) * 1.5), 1);
+  transform: translateY(calc(-40% * var(--s1))) rotateX(calc(-25deg * var(--s1)));
 }
 
 .rig__pad {
@@ -376,35 +408,101 @@ const COMPONENT_CSS = `
   height: 26%;
   border: 1px solid rgba(249, 249, 249, 0.24);
   border-radius: var(--radius-sm);
-  opacity: clamp(0, calc(1 - var(--s2) * 1.8), 1);
-  transform: translateX(calc(-50% + var(--s1) * 60%)) translateY(calc(var(--s1) * 140%))
-    rotate(calc(var(--s1) * -8deg));
+  opacity: clamp(0, calc(1 - var(--s2) * 1.5), 1);
+  transform: translate(-50%, calc(-20% * var(--s1)));
 }
 
-/* Indicador del celular; fuera de la base para no heredar su opacidad. */
+/* Indicador del teclado de la laptop; se apaga al empezar el despiece. */
 .rig__home {
   position: absolute;
   left: 50%;
-  bottom: calc(13.5% - var(--morph) * 1%);
+  bottom: 4%;
   width: 32%;
   height: 0.1875rem;
   border-radius: 999px;
   background: rgba(249, 249, 249, 0.42);
-  opacity: clamp(0, calc(var(--s3) * 1.6 - 0.4), 1);
-  transform: translateX(-50%) scaleX(clamp(0.001, var(--s3), 1));
+  opacity: clamp(0, calc(1 - var(--s1) * 1.5), 1);
+  transform: translateX(-50%);
+}
+
+/* --- Carcasa del celular --- */
+
+/*
+ * display:contents deja que las piezas del teléfono participen del z-index de
+ * .rig sin crear un contexto propio, así la carcasa queda detrás de la tapa y
+ * el notch por delante de ella.
+ */
+.rig__phone {
+  display: contents;
+}
+
+.rig__phone-body {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: var(--phone-body-w);
+  height: var(--phone-body-h);
+  border: 1px solid rgba(249, 249, 249, 0.22);
+  border-radius: var(--radius-lg);
+  background: var(--brand-black);
+  box-shadow: 0 26px 46px -28px rgba(0, 0, 0, 0.95);
+  opacity: clamp(0, calc((var(--s3) - 0.2) * 2.2), 1);
+  transform: translate(-50%, -50%);
+}
+
+.rig__phone-screen {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  width: var(--phone-w);
+  height: var(--phone-h);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(249, 249, 249, 0.14), transparent 42%);
+  opacity: clamp(0, calc((var(--s3) - 0.5) * 2.4), 1);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.rig__phone-notch {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - var(--phone-body-h) / 2 + 2.4%);
+  z-index: 5;
+  width: 9%;
+  height: 0.35rem;
+  border-radius: 999px;
+  background: var(--brand-black);
+  box-shadow: 0 0 0 1px rgba(249, 249, 249, 0.2);
+  opacity: clamp(0, calc((var(--s3) - 0.5) * 2.4), 1);
+  transform: translateX(-50%);
+}
+
+.rig__phone-home {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--phone-body-h) / 2 - 4.6%);
+  z-index: 5;
+  width: 12%;
+  height: 0.1875rem;
+  border-radius: 999px;
+  background: rgba(249, 249, 249, 0.5);
+  opacity: clamp(0, calc((var(--s3) - 0.5) * 2.4), 1);
+  transform: translateX(-50%);
 }
 
 .rig__glow {
   position: absolute;
   left: 50%;
-  top: calc(64% + var(--morph) * 22%);
-  width: calc(66% - var(--morph) * 38%);
-  height: calc(11% - var(--morph) * 5%);
+  top: calc(50% + var(--s3) * 2%);
+  width: calc(66% - var(--s2) * 30%);
+  height: calc(11% - var(--s2) * 4%);
   border-radius: 999px;
   background: var(--brand-orange);
   filter: blur(34px);
   opacity: 0.34;
-  transform: translateX(-50%);
+  transform: translate(-50%, 46%);
   pointer-events: none;
 }
 
@@ -864,10 +962,6 @@ const COMPONENT_CSS = `
 .hero--motion .hero__socials,
 .hero--motion .hero__reveal {
   opacity: 0;
-}
-
-.hero--motion .rig__lid {
-  transform: rotateX(-64deg);
 }
 
 .hero--motion .rig__deck-wrap,
@@ -1820,6 +1914,12 @@ function DeviceMorph() {
       </div>
 
       <span className="rig__home" />
+
+      {/* Piezas del celular que aparecen al final */}
+      <div className="rig__phone-body" />
+      <div className="rig__phone-screen" />
+      <div className="rig__phone-notch" />
+      <div className="rig__phone-home" />
     </div>
   )
 }
@@ -2076,30 +2176,47 @@ function HeroBrand() {
       const progress = clamp01((window.scrollY - start) / span)
 
       /*
-       * Cada etapa aporta un tramo del recorrido de su variable con su propio
-       * smoothstep, así hay pausas visibles entre fases (tapa, teclado, giro,
-       * cuerpo, pantalla, detalles) en lugar de un único deslizamiento.
+       * 5 etapas, cada una con 0.2 de ancho (excluyendo el overlap entre s2/s3):
+       *   0.0 - 0.10: idle (laptop quieta)
+       *   0.10 - 0.30: despiece (tapa sube/abre, teclado levanta, base se hunde)
+       *   0.30 - 0.60: transformación (piezas giran, laptop→celular)
+       *   0.60 - 0.80: ensamblaje (piezas se reacomodan)
+       *   0.80 - 1.00: móvil completo
+       *
+       * Cada etapa usa su propio smoothstep para pausas visibles entre fases.
        */
-      const despiece =
+      const stageDespiece =
         stage(progress, STAGE.idle, STAGE.lid) * 0.34 +
         stage(progress, STAGE.lid, STAGE.keys) * 0.33 +
         stage(progress, STAGE.keys, STAGE.apart) * 0.33
-      const morphing =
+      const stageMorphing =
         stage(progress, STAGE.apart, STAGE.tumble) * 0.5 +
         stage(progress, STAGE.tumble, STAGE.reposition) * 0.5
-      const assembly =
+      const stageAssembly =
         stage(progress, STAGE.reposition, STAGE.body) * 0.45 +
         stage(progress, STAGE.body, STAGE.screen) * 0.35 +
         stage(progress, STAGE.screen, STAGE.detail) * 0.2
+
+      /*
+       * s1: despiece (tapa y teclado). Va de 0 (laptop) a 1 (todo despiezado).
+       * s2: transformación (giro en el aire). Va de 0 a 1.
+       * s3: ensamblaje (carcasa celular). Va de 0 a 1.
+       * --morph: progreso global.
+       * --travel: desplazamiento al panel.
+       * --tumble: campana de s2, giro máximo a la mitad.
+       */
+      const s1 = stageDespiece
+      const s2 = stageMorphing
+      const s3 = stageAssembly
       const travel = stage(progress, 0.72, STAGE.done)
 
       morphTarget.style.setProperty('--morph', progress.toFixed(3))
       morphTarget.style.setProperty('--travel', travel.toFixed(3))
-      morphTarget.style.setProperty('--s1', despiece.toFixed(3))
-      morphTarget.style.setProperty('--s2', morphing.toFixed(3))
-      morphTarget.style.setProperty('--s3', assembly.toFixed(3))
-      morphTarget.style.setProperty('--tumble', Math.sin(morphing * Math.PI).toFixed(3))
-      root.classList.toggle('hero--device-left', progress >= 0.95)
+      morphTarget.style.setProperty('--s1', s1.toFixed(3))
+      morphTarget.style.setProperty('--s2', s2.toFixed(3))
+      morphTarget.style.setProperty('--s3', s3.toFixed(3))
+      morphTarget.style.setProperty('--tumble', Math.sin(s2 * Math.PI).toFixed(3))
+      root.classList.toggle('hero--device-left', progress >= 0.9)
     }
 
     const onScroll = () => {
