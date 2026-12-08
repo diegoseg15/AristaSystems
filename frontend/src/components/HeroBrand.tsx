@@ -30,6 +30,7 @@ const PHONE_LINES = SCREEN_LINES.slice(0, 6)
 
 type Plan = {
   readonly name: string
+  readonly price: string
   readonly summary: string
   readonly features: readonly string[]
   readonly featured?: boolean
@@ -37,103 +38,110 @@ type Plan = {
 
 const PLANS: readonly Plan[] = [
   {
-    name: 'Landing básica',
-    summary: 'Una sola página para presentar, validar o abrir la conversación.',
+    name: 'Sitio corporativo',
+    price: '$1,200',
+    summary: 'La cara pública de tu empresa, construida para posicionar y convertir.',
     features: [
-      'Estructura y copy guiados',
-      'Diseño responsive',
-      'Contacto por formulario o WhatsApp',
-      'Publicación incluida',
+      'Diseño exclusivo, sin plantilla',
+      'Hasta diez secciones',
+      'SEO técnico desde el inicio',
+      'Panel para editar textos',
     ],
   },
   {
-    name: 'Página web',
-    summary: 'Sitio completo con secciones y una base lista para crecer.',
+    name: 'Tienda online',
+    price: '$2,500',
+    summary: 'Vende desde el primer día con carrito, pagos y control de stock.',
     features: [
-      'Hasta ocho secciones',
-      'Blog o novedades',
-      'SEO técnico base',
-      'Edición de contenido simple',
+      'Carrito y checkout propios',
+      'Pasarela de pago integrada',
+      'Inventario y variantes',
+      'Reportes de venta',
     ],
   },
   {
-    name: 'Página + sistema',
-    summary: 'El sitio y el panel que lo mantiene vivo, en un mismo proyecto.',
+    name: 'Panel de administración',
+    price: '$3,800',
+    summary: 'El centro de control de la operación: datos, usuarios y permisos.',
     features: [
-      'Todo lo de Página web',
-      'Panel administrativo',
-      'Usuarios y permisos',
-      'Base de datos y API',
+      'Roles y accesos por área',
+      'Reportes exportables',
+      'Historial de cambios',
+      'API para otros sistemas',
     ],
     featured: true,
   },
   {
-    name: 'La completa',
-    summary: 'Producto entero: web, sistema y acompañamiento continuo.',
-    features: ['Sistema a medida', 'Integraciones externas', 'Automatizaciones', 'Soporte evolutivo'],
+    name: 'App móvil',
+    price: '$4,500',
+    summary: 'Tu servicio en el bolsillo del cliente, sincronizado con el panel.',
+    features: ['Android e iOS', 'Notificaciones push', 'Uso sin conexión', 'Publicación en tiendas'],
   },
 ]
 
 const PROCESS = [
   {
     mark: '01',
-    title: 'Nos cuentas',
-    text: 'Escuchamos el objetivo real: quién lo usa, qué tiene que resolver y qué no puede fallar.',
+    title: 'Escuchamos tu idea',
+    text: 'Antes de escribir código entendemos el negocio: quién usa el sistema, qué decisiones toma y dónde se pierde tiempo hoy.',
   },
   {
     mark: '02',
-    title: 'Le damos forma',
-    text: 'Alcance, estructura y lenguaje visual en una ruta clara, con entregables antes de la primera línea de código.',
+    title: 'Diseñamos la arquitectura',
+    text: 'Pantallas, datos y flujos quedan en un documento claro. Ves la propuesta completa antes de que exista la primera línea de código.',
   },
   {
     mark: '03',
-    title: 'Lo hacemos realidad',
-    text: 'Construimos, probamos y publicamos. El proyecto queda en tus manos con accesos y documentación.',
+    title: 'Lanzamos al mercado',
+    text: 'Programamos, probamos con usuarios reales y publicamos. El proyecto se entrega con accesos, manuales y una sesión de capacitación.',
   },
 ] as const
 
-const HIGHLIGHTS = ['Diseño a medida', 'Código propio', 'Sin plantillas', 'Soporte directo'] as const
+const HIGHLIGHTS = ['Código original', 'Sin plantillas', 'Entrega por etapas', 'Trato directo'] as const
 
 const TILES = [
-  { name: 'Tiendas', note: 'Pagos y stock' },
-  { name: 'Reservas', note: 'Agenda y cupos' },
-  { name: 'Catálogos', note: 'Fichas y filtros' },
-  { name: 'Paneles', note: 'Datos y permisos' },
-  { name: 'Blogs', note: 'Contenido y SEO' },
-  { name: 'APIs', note: 'Integraciones' },
+  { name: 'Clínica Dental San José', note: 'Citas, historias clínicas y recordatorios automáticos.' },
+  { name: 'Ferretería El Tornillo', note: 'Catálogo con precios por sucursal y pedidos en línea.' },
+  { name: 'Librería Letras Abiertas', note: 'Venta online, reserva de títulos y club de lectura.' },
+  { name: 'Transportes Ruta Norte', note: 'Seguimiento de flota y hojas de ruta digitales.' },
+  { name: 'Panadería Doña Rosa', note: 'Pedidos anticipados y control de producción diaria.' },
+  { name: 'Estudio Contable Meridian', note: 'Portal de clientes, documentos y vencimientos fiscales.' },
+  { name: 'Gimnasio Pulso Fit', note: 'Membresías, rutinas y acceso con código QR.' },
+  { name: 'Hotel Mirador del Valle', note: 'Reservas directas, tarifas por temporada y limpieza.' },
+  { name: 'Agropecuaria La Vega', note: 'Inventario de insumos y trazabilidad por lote.' },
 ] as const
 
 const MODULES = [
-  { name: 'Blog', text: 'Notas, novedades y contenido que se indexa.' },
-  { name: 'Catálogo', text: 'Productos, fichas y filtros que se mantienen solos.' },
-  { name: 'Pagos', text: 'Cobros en línea con confirmación automática.' },
-  { name: 'Reservas', text: 'Agenda, cupos y recordatorios sin ida y vuelta.' },
-  { name: 'Usuarios', text: 'Accesos, roles y permisos por sección.' },
-  { name: 'Analítica', text: 'Lo que pasa en el sitio, medido y legible.' },
-  { name: 'Notificaciones', text: 'Correo y avisos cuando algo cambia.' },
-  { name: 'API', text: 'Tu sistema hablando con otros sistemas.' },
+  { name: 'Facturación', text: 'Comprobantes, impuestos y notas de crédito sin planillas aparte.' },
+  { name: 'Inventario', text: 'Existencias, entradas y salidas con alertas de reposición.' },
+  { name: 'Clientes', text: 'Ficha única con historial, contacto y seguimiento comercial.' },
+  { name: 'Reportes', text: 'Cifras del negocio filtradas por fecha, sede o responsable, listas para exportar.' },
+  { name: 'Agendamiento', text: 'Horarios, cupos y confirmaciones que se envían solas.' },
+  { name: 'Notificaciones', text: 'Avisos por correo o WhatsApp cuando algo cambia, con plantillas editables.' },
+  { name: 'Proveedores', text: 'Órdenes de compra, costos y tiempos de entrega.' },
+  { name: 'Punto de venta', text: 'Cobro en mostrador con impresión de ticket y cierre de caja.' },
 ] as const
 
 const FAQ = [
   {
-    q: '¿Cuánto tarda un proyecto?',
-    a: 'Depende del alcance. Antes de empezar recibes un calendario con entregables por etapa, y lo revisamos juntos cuando algo cambia.',
+    q: '¿Cuánto tarda el desarrollo?',
+    a: 'Un sitio corporativo toma entre tres y cinco semanas; un sistema con panel, entre ocho y catorce según los módulos. El calendario queda por escrito antes de arrancar.',
   },
   {
-    q: '¿Puedo empezar pequeño y crecer después?',
-    a: 'Sí. La base se construye para sumar módulos sin rehacer el sitio: primero lo que resuelve hoy, después lo que pide el uso.',
+    q: '¿Incluye hosting y dominio?',
+    a: 'No están dentro del precio base, pero los gestionamos y quedan a tu nombre desde el primer día. El proyecto nunca queda atado a nosotros.',
   },
   {
-    q: '¿El dominio y el código quedan a mi nombre?',
-    a: 'Sí. Dominio, hosting y repositorio quedan en tus cuentas desde el primer día, con accesos documentados.',
+    q: '¿Puedo hacer cambios después?',
+    a: 'Sí. Entregamos el código y un panel para editar contenido sin tocar programación. Si prefieres que lo hagamos nosotros, existe un plan mensual de mantenimiento.',
   },
   {
-    q: '¿Qué pasa después de publicar?',
-    a: 'Hay una etapa de ajustes incluida y luego soporte por acuerdo. Nada queda sin dueño ni sin documentación.',
+    q: '¿Hay garantía?',
+    a: 'Treinta días de corrección de errores sin costo después de la entrega. Pasado ese plazo, el soporte se acuerda por contrato.',
   },
   {
-    q: '¿Trabajan con contenido que ya tengo?',
-    a: 'Sí. Migramos textos, imágenes y datos existentes; si falta material, lo ordenamos contigo antes de publicar.',
+    q: '¿Trabajan sobre un sistema que ya existe?',
+    a: 'Sí. Nos integramos por API, migramos los datos o reconstruimos por partes sin detener la operación.',
   },
 ] as const
 
@@ -693,6 +701,35 @@ const COMPONENT_CSS = `
   font-size: 1.125rem;
   font-weight: 500;
   letter-spacing: -0.01em;
+}
+
+.hero__plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-black);
+}
+
+.hero__plan-price-label {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.52);
+}
+
+.hero__plan--featured .hero__plan-price {
+  color: var(--brand-yellow);
+}
+
+.hero__plan--featured .hero__plan-price-label {
+  color: rgba(249, 249, 249, 0.6);
 }
 
 .hero__plan-summary {
@@ -1513,14 +1550,15 @@ function HeroBrand() {
 
         <div className="hero__copy">
           <h1 className="hero__title" id="inicio">
-            <span className="hero__title-line">Ideas que</span>
-            <span className="hero__title-line">se vuelven</span>
-            <span className="hero__title-line">sistemas</span>
+            <span className="hero__title-line">Construimos</span>
+            <span className="hero__title-line">sistemas que</span>
+            <span className="hero__title-line">funcionan</span>
           </h1>
 
           <p className="hero__lead">
-            Diseñamos y construimos sitios, paneles y sistemas completos. Una sola conversación para
-            pasar de la idea a algo que ya está online, funcionando y listo para crecer.
+            Diseñamos y programamos sitios, paneles y aplicaciones a la medida de tu operación. Un
+            solo equipo para pasar del boceto a un producto en producción, medible y fácil de
+            mantener.
           </p>
 
           <div className="hero__copy-actions">
@@ -1529,7 +1567,7 @@ function HeroBrand() {
               <ArrowIcon />
             </a>
             <a className="hero__link" href="#servicios">
-              Ver servicios
+              Conoce los servicios
             </a>
           </div>
         </div>
@@ -1552,10 +1590,11 @@ function HeroBrand() {
         <div className="hero__band-inner">
           <header className="hero__band-head hero__reveal">
             <h2 className="hero__band-title" id="proceso-title">
-              De la conversación al producto.
+              Tres etapas, cero sorpresas.
             </h2>
             <p className="hero__band-text">
-              Tres pasos, sin capas de más: entendemos el problema, lo diseñamos y lo publicamos.
+              El mismo recorrido sirve para un sitio sencillo o para un sistema completo. Nada
+              empieza hasta que el alcance está aprobado.
             </p>
           </header>
 
@@ -1583,11 +1622,11 @@ function HeroBrand() {
         <div className="hero__band-inner">
           <header className="hero__band-head hero__reveal">
             <h2 className="hero__band-title" id="servicios-title">
-              Herramientas para cada proyecto.
+              Cuatro servicios, una misma forma de trabajar.
             </h2>
             <p className="hero__band-text">
-              Un punto de partida para cada etapa. Todos los planes se ajustan al alcance real antes
-              de firmar nada.
+              Cada servicio se cotiza según el alcance real. El precio y las fechas se firman antes
+              de abrir el editor.
             </p>
           </header>
 
@@ -1599,8 +1638,14 @@ function HeroBrand() {
               >
                 <div className="hero__plan-head">
                   <h3 className="hero__plan-name">{plan.name}</h3>
-                  {plan.featured ? <span className="hero__plan-badge">Más elegida</span> : null}
+                  {plan.featured ? <span className="hero__plan-badge">Recomendado</span> : null}
                 </div>
+
+                <p className="hero__plan-price">
+                  <span className="hero__plan-price-label">Desde</span>
+                  {plan.price}
+                </p>
+
                 <p className="hero__plan-summary">{plan.summary}</p>
 
                 <ul className="hero__plan-list">
@@ -1616,7 +1661,7 @@ function HeroBrand() {
                   className={plan.featured ? 'hero__cta hero__plan-cta' : 'hero__cta hero__cta--ghost hero__plan-cta'}
                   href="#contacto"
                 >
-                  Solicitar propuesta
+                  Pedir cotización
                 </a>
               </article>
             ))}
@@ -1637,11 +1682,11 @@ function HeroBrand() {
         <div className="hero__band-inner">
           <header className="hero__band-head hero__reveal">
             <h2 className="hero__band-title" id="modulos-title">
-              Módulos que se activan cuando hacen falta.
+              Piezas que se suman a medida.
             </h2>
             <p className="hero__band-text">
-              Nada de más desde el día uno. Cada módulo se suma cuando el proyecto lo pide, sin
-              rehacer lo que ya funciona.
+              Arranca con lo esencial y agrega funciones cuando la operación lo pida. Todos los
+              módulos comparten la misma base, así que nada se rehace.
             </p>
           </header>
 
@@ -1663,20 +1708,20 @@ function HeroBrand() {
         <div className="hero__band-inner">
           <div className="hero__final hero__reveal">
             <h2 className="hero__final-title" id="contacto-title">
-              Tu idea, online. Ahora es el momento.
+              Hablemos de tu proyecto.
             </h2>
             <p className="hero__final-text">
-              Cuéntanos qué necesitas y te decimos cómo lo haríamos: alcance, tiempos y lo que no
-              hace falta construir.
+              Escríbenos con lo que tienes en mente. En dos días hábiles recibes una propuesta con
+              alcance, precio y fechas concretas.
             </p>
 
             <div className="hero__final-actions">
-              <a className="hero__cta" href="mailto:hola@aristasystems.com">
-                Obtener oferta
+              <a className="hero__cta" href="mailto:contacto@aristasystems.com">
+                Solicitar propuesta
                 <ArrowIcon />
               </a>
-              <a className="hero__link" href="#servicios">
-                Ver servicios
+              <a className="hero__link" href="#modulos">
+                Ver módulos
               </a>
             </div>
           </div>
@@ -1704,7 +1749,8 @@ function HeroBrand() {
               Arista<span className="hero__logo-suffix">Systems</span>
             </a>
             <p className="hero__footer-text">
-              Diseño y sistemas para proyectos que necesitan estar online y funcionar.
+              Software a medida para empresas que necesitan herramientas propias y no plantillas
+              adaptadas.
             </p>
           </div>
 
@@ -1730,17 +1776,17 @@ function HeroBrand() {
             <p className="hero__footer-label">Contacto</p>
             <ul className="hero__footer-list">
               <li>
-                <a href="mailto:hola@aristasystems.com">hola@aristasystems.com</a>
+                <a href="mailto:contacto@aristasystems.com">contacto@aristasystems.com</a>
               </li>
-              <li>Propuestas por correo</li>
-              <li>Lunes a viernes</li>
+              <li>Respuesta en 2 días hábiles</li>
+              <li>Lunes a viernes · 9:00 a 18:00</li>
             </ul>
           </div>
         </div>
 
         <div className="hero__footer-legal">
-          <span>© 2026 AristaSystems</span>
-          <span>Diseño y desarrollo propios</span>
+          <span>© 2026 AristaSystems. Todos los derechos reservados.</span>
+          <span>Privacidad · Términos</span>
         </div>
       </footer>
     </main>
