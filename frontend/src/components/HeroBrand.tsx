@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { animate, stagger } from 'animejs'
 
 const INDEX_MARKS = ['01', '02', '03', '04'] as const
@@ -149,8 +149,9 @@ const FAQ = [
  *   --morph : 0 = laptop abierta, 1 = celular.
  *   --swing : 0 en los extremos, 1 a mitad del recorrido; despega las piezas
  *             para que la transformación se lea como un mecanismo.
- * Solo se interpolan width/height/top de tres marcos y transform/opacity del
- * resto: el subárbol tiene menos de cuarenta nodos.
+ * Solo se interpolan width/height/top de tres marcos (el ancho con curva de
+ * entrada, para que el contenido cambie ya en formato vertical) y
+ * transform/opacity del resto: el subárbol tiene menos de cuarenta nodos.
  */
 const COMPONENT_CSS = `
 /* ---------- Página ---------- */
@@ -172,7 +173,7 @@ const COMPONENT_CSS = `
 }
 
 .hero__copy {
-  opacity: calc(1 - var(--morph) * 0.5);
+  opacity: calc(1 - var(--morph) * 0.38);
   transform: translate3d(calc(var(--morph) * -1.25rem), 0, 0);
 }
 
@@ -223,7 +224,7 @@ const COMPONENT_CSS = `
   width: min(100%, 34rem);
   aspect-ratio: 1 / 0.96;
   margin: 0;
-  transform: translate3d(calc(var(--morph) * -24vw), calc(var(--morph) * -1vh), 0)
+  transform: translate3d(calc(var(--morph) * -17vw), calc(var(--morph) * -1vh), 0)
     scale(calc(1 - var(--morph) * 0.05));
   transform-origin: 50% 50%;
 }
@@ -237,6 +238,8 @@ const COMPONENT_CSS = `
 .rig {
   position: absolute;
   inset: 0;
+  /* Curva de entrada: el ancho se cierra antes de que la pantalla cambie. */
+  --morph-ease: calc(2 * var(--morph) - var(--morph) * var(--morph));
 }
 
 /* --- Tapa / pantalla --- */
@@ -245,8 +248,8 @@ const COMPONENT_CSS = `
   position: absolute;
   left: 50%;
   top: calc(13% + var(--morph) * 3%);
-  width: calc(84% - var(--morph) * 54%);
-  height: calc(55% + var(--morph) * 7%);
+  width: calc(84% - var(--morph-ease) * 50%);
+  height: calc(55% + var(--morph) * 17%);
   perspective: 1200px;
   transform: translate(-50%, calc(var(--swing) * -1.5%)) rotate(calc(var(--swing) * -2.5deg));
 }
@@ -292,7 +295,7 @@ const COMPONENT_CSS = `
   position: absolute;
   left: 50%;
   top: calc(68% + var(--morph) * 10%);
-  width: calc(78% - var(--morph) * 48%);
+  width: calc(78% - var(--morph-ease) * 48%);
   height: 0.25rem;
   border-radius: 999px;
   background: rgba(249, 249, 249, 0.24);
@@ -304,8 +307,8 @@ const COMPONENT_CSS = `
   position: absolute;
   left: 50%;
   top: calc(68.5% + var(--morph) * 9.5%);
-  width: calc(96% - var(--morph) * 66%);
-  height: calc(13% - var(--morph) * 10.2%);
+  width: calc(96% - var(--morph-ease) * 66%);
+  height: calc(13% - var(--morph-ease) * 10.2%);
   transform: translate(-50%, calc(var(--swing) * 1.5%)) rotate(calc(var(--swing) * 2.5deg));
 }
 
@@ -361,7 +364,7 @@ const COMPONENT_CSS = `
 .rig__glow {
   position: absolute;
   left: 50%;
-  top: calc(64% + var(--morph) * 9%);
+  top: calc(64% + var(--morph) * 22%);
   width: calc(66% - var(--morph) * 38%);
   height: calc(11% - var(--morph) * 5%);
   border-radius: 999px;
@@ -834,7 +837,7 @@ const COMPONENT_CSS = `
   transform: rotateX(-64deg);
 }
 
-.hero--motion .rig__deck,
+.hero--motion .rig__deck-wrap,
 .hero--motion .rig__glow {
   opacity: 0;
 }
@@ -1433,18 +1436,12 @@ const COMPONENT_CSS = `
     height: 82%;
   }
 
-  .rig__deck-wrap {
-    top: 88.5%;
-    width: 58%;
-    height: 3.4%;
-  }
-
   .rig__hinge {
     display: none;
   }
 
   .rig__glow {
-    top: 84%;
+    top: 86%;
     width: 52%;
     height: 5%;
   }
@@ -1799,7 +1796,7 @@ function SocialRail({ className }: { className: string }) {
 function HeroBrand() {
   const rootRef = useRef<HTMLElement>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
 
@@ -1864,8 +1861,13 @@ function HeroBrand() {
         ease: 'outQuint',
         delay: 240,
       }),
-      animate(pick('.rig__deck'), {
+      animate(pick('.rig__deck-wrap'), {
         opacity: [0, 1],
+        duration: 720,
+        ease: 'outQuad',
+        delay: 180,
+      }),
+      animate(pick('.rig__deck'), {
         translateY: [12, 0],
         scaleX: [0.92, 1],
         duration: 720,
@@ -1943,7 +1945,7 @@ function HeroBrand() {
         return
       }
 
-      const span = window.innerHeight * 0.32
+      const span = window.innerHeight * 0.24
       const progress = Math.min(1, Math.max(0, (window.scrollY - 24) / span))
 
       morphTarget.style.setProperty('--morph', progress.toFixed(3))
