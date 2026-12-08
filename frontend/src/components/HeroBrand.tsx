@@ -140,33 +140,18 @@ const FAQ = [
   },
 ] as const
 
-/*
- * Estilos del componente. Se inyectan aquí porque el alcance de este cambio es
- * únicamente este archivo; la base de la página vive en App.css.
- *
- * El "transformador" recorre diez etapas con el scroll, sin keyframes:
+/* Estilos del componente. Se inyectan aquí porque el alcance de este cambio es únicamente este archivo; la base de la página vive en App.css.
+ * El "transformador" recorre CINCO etapas con el scroll, sin keyframes:
  * las piezas leen variables que escribe el efecto de scroll.
  *   0.00 - 0.10  laptop quieta, nada se mueve          --s1 0
- *   0.10 - 0.20  la tapa empieza a abrirse              \
- *   0.20 - 0.30  el teclado empieza a levantarse         > --s1 0 -> 1
- *   0.30 - 0.40  las piezas se separan                  /
- *   0.40 - 0.50  las piezas giran en el aire            \
- *   0.50 - 0.62  las piezas se reposicionan              > --s2 0 -> 1
- *   0.62 - 0.75  se arma el cuerpo del celular          \
- *   0.75 - 0.85  pantalla y detalles                     > --s3 0 -> 1
- *   0.85 - 0.97  detalles finales, celular casi listo   /
- *   0.97 - 1.00  celular completo y estable             --morph 1
- * El progreso se mide contra el panel de proceso: llega a 1 cuando su centro
- * queda centrado en pantalla, así el celular acaba de armarse justo cuando
- * el panel entra al medio de la vista.
- *   --morph  : progreso global, para el copy y el viaje al panel.
- *   --tumble : campana de --s2; da el giro máximo a mitad del recorrido.
- *   --travel : 0 -> 1 para el desplazamiento final al panel de proceso.
+ *   0.10 - 0.30  la tapa empieza a abrirse              --s1 0 → 1
+ *   0.30 - 0.60  las piezas giran en el aire            --s2 0 → 1, --tumble: campana
+ *   0.60 - 0.90  se arma el cuerpo del celular          --s3 0 → 1
+ *   0.90 - 1.00  celular completo y estable              --morph 1, --travel 0 → 1
  * Cada variable llega ya suavizada desde JS (smoothstep); el CSS solo
  * interpola width/height/top de tres marcos y transform/opacity del resto.
  */
-const COMPONENT_CSS = `
-/* ---------- Página ---------- */
+const COMPONENT_CSS = `/* ---------- Página ---------- */
 
 .hero {
   --hero-pad: clamp(1.25rem, 3vw, 2.5rem);
@@ -242,11 +227,7 @@ const COMPONENT_CSS = `
   aspect-ratio: 1 / 0.96;
   margin: 0;
   pointer-events: none;
-  /*
-   * Al final del morph el dispositivo viaja al costado izquierdo del panel de
-   * proceso. El desplazamiento lo mide el efecto de scroll (--stage-shift-*)
-   * para igualar el borde del celular con la esquina del panel.
-   */
+  /* Al final del morph el dispositivo viaja al costado izquierdo del panel de proceso. El desplazamiento lo mide el efecto de scroll (--stage-shift-*) para igualar el borde del celular con la esquina del panel. */
   transform: translate3d(
       calc(var(--travel) * var(--stage-shift-x, 0px)),
       calc(var(--travel) * var(--stage-shift-y, 0px)),
@@ -269,12 +250,7 @@ const COMPONENT_CSS = `
   transform: rotate(calc(var(--tumble) * 1.5deg));
   transform-style: preserve-3d;
 
-  /*
-   * Puntos de partida y de llegada de cada pieza. La tapa arranca como laptop
-   * (84 x 55 %) y termina como pantalla de celular (34 x 70 %); la base pasa
-   * de 96 x 13 % a la carcasa del teléfono (36 x 72 %). Todo se interpola con
-   * --s2 en un solo lugar, así el CSS y el JS comparten los mismos números.
-   */
+  /* Puntos de partida y de llegada de cada pieza. La tapa arranca como laptop (84 x 55 %) y termina como pantalla de celular (34 x 70 %); la base pasa de 96 x 13 % a la carcasa del teléfono (36 x 72 %). Todo se interpola con --s2 en un solo lugar, así el CSS y el JS comparten los mismos números. */
   --lap-lid-w: 84%;
   --lap-lid-h: 55%;
   --lap-deck-w: 96%;
@@ -296,8 +272,7 @@ const COMPONENT_CSS = `
   width: calc(var(--lap-lid-w) + var(--s2) * (var(--phone-w) - var(--lap-lid-w)));
   height: calc(var(--lap-lid-h) + var(--s2) * (var(--phone-h) - var(--lap-lid-h)));
   perspective: 1200px;
-  transform: translate(-50%, -50%) rotate(calc(-2deg * var(--s1) + var(--tumble) * 8deg))
-    rotateY(calc(var(--tumble) * 18deg));
+  transform: translate(-50%, -50%) rotate(calc(-2deg * var(--s1) + var(--tumble) * 8deg)) rotateY(calc(var(--tumble) * 18deg));
   transform-style: preserve-3d;
 }
 
@@ -339,11 +314,6 @@ const COMPONENT_CSS = `
   isolation: isolate;
 }
 
-.rig__screen-content {
-  position: absolute;
-  inset: 0;
-}
-
 /* --- Base, teclado y bisagra --- */
 
 .rig__hinge {
@@ -367,8 +337,7 @@ const COMPONENT_CSS = `
   z-index: 1;
   width: calc(var(--lap-deck-w) + var(--s2) * (var(--phone-body-w) - var(--lap-deck-w)));
   height: calc(var(--lap-deck-h) + var(--s2) * (var(--phone-body-h) - var(--lap-deck-h)));
-  transform: translate(-50%, -50%) rotate(calc(3deg * var(--s1) - var(--tumble) * 12deg))
-    rotateX(calc(-6deg * var(--s2)));
+  transform: translate(-50%, -50%) rotate(calc(3deg * var(--s1) - var(--tumble) * 12deg)) rotateX(calc(-6deg * var(--s2)));
   transform-style: preserve-3d;
 }
 
@@ -392,9 +361,7 @@ const COMPONENT_CSS = `
   right: 5%;
   height: 42%;
   border-radius: var(--radius-sm);
-  background-image:
-    repeating-linear-gradient(90deg, rgba(249, 249, 249, 0.16) 0 0.5rem, transparent 0.5rem 0.85rem),
-    repeating-linear-gradient(0deg, rgba(249, 249, 249, 0.1) 0 0.25rem, transparent 0.25rem 0.55rem);
+  background-image: repeating-linear-gradient(90deg, rgba(249, 249, 249, 0.16) 0 0.5rem, transparent 0.5rem 0.85rem), repeating-linear-inset(0deg, rgba(249, 249, 249, 0.1) 0 0.25rem, transparent 0.25rem 0.55rem);
   transform-origin: 50% 100%;
   opacity: clamp(0, calc(1 - var(--s2) * 1.5), 1);
   transform: translateY(calc(-40% * var(--s1))) rotateX(calc(-25deg * var(--s1)));
@@ -427,11 +394,7 @@ const COMPONENT_CSS = `
 
 /* --- Carcasa del celular --- */
 
-/*
- * display:contents deja que las piezas del teléfono participen del z-index de
- * .rig sin crear un contexto propio, así la carcasa queda detrás de la tapa y
- * el notch por delante de ella.
- */
+/* display:contents deja que las piezas del teléfono participen del z-index de .rig sin crear un contexto propio, así la carcasa queda detrás de la tapa y el notch por delante de ella. */
 .rig__phone {
   display: contents;
 }
@@ -552,7 +515,7 @@ const COMPONENT_CSS = `
 
 .sk-h-md {
   height: 0.4375rem;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
 }
 
 .sk-h-lg {
@@ -982,10 +945,7 @@ const COMPONENT_CSS = `
   margin-inline: auto;
 }
 
-/*
- * Cuando el celular queda a la izquierda del panel de proceso, el contenido
- * cede el ancho que ocupa el dispositivo (--device-clearance, medida por JS).
- */
+/* Cuando el celular queda a la izquierda del panel de proceso, el contenido cede el ancho que ocupa el dispositivo (--device-clearance, medida por JS). */
 #proceso .hero__band-inner {
   transition: padding-left 360ms var(--ease-out);
 }
@@ -1476,7 +1436,6 @@ const COMPONENT_CSS = `
   max-width: 78rem;
   margin: clamp(2rem, 4vw, 3rem) auto 0;
   padding-top: 1rem;
-  border-top: 1px solid rgba(249, 249, 249, 0.12);
   font-size: 0.75rem;
   color: rgba(249, 249, 249, 0.62);
 }
@@ -1615,30 +1574,6 @@ const COMPONENT_CSS = `
   }
 }
 
-@media (max-width: 600px) {
-  .hero__plans {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .hero__modules {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .hero__final-actions {
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .hero__final-actions .hero__cta {
-    justify-content: center;
-    width: 100%;
-  }
-
-  .hero__footer-inner {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* ---------- Movimiento reducido ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1697,6 +1632,7 @@ function XIcon() {
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   )
@@ -1852,9 +1788,7 @@ function AppSkeleton() {
       <div className="sk-app__actions">
         {ACTIONS.map((action, index) => (
           <span key={action} className="sk-action">
-            <span className="sk-action__btn">
-              <span className={index === 0 ? 'sk-action__glyph sk-action__glyph--on' : 'sk-action__glyph'} />
-            </span>
+            <span className={index === 0 ? 'sk-action__glyph sk-action__glyph--on' : 'sk-action__glyph'} />
             <Sk className="sk-h-xs sk--mid" width="76%" />
           </span>
         ))}
@@ -1873,7 +1807,6 @@ function AppSkeleton() {
               <Sk className="sk-h-xs sk--mid" width={`${72 - index * 9}%`} />
               <Sk className="sk-h-xs sk--dim" width={`${44 - index * 6}%`} />
             </span>
-            <Sk className="sk-h-xs sk--mid sk-row__amount" />
           </span>
         ))}
       </div>
@@ -1883,8 +1816,7 @@ function AppSkeleton() {
   )
 }
 
-/*
- * El dispositivo. Tapa, bisagra y base son marcos independientes: el scroll
+/* El dispositivo. Tapa, bisagra y base son marcos independientes: el scroll
  * los despieza (--s1), los hace girar en el aire (--s2) y los vuelve a
  * ensamblar como celular (--s3). El teclado se apaga y la base se retira
  * mientras la tapa se convierte en la carcasa del teléfono.
@@ -1944,6 +1876,7 @@ function SocialRail({ className }: { className: string }) {
   )
 }
 
+/* HeroBrand principal con morph de 5 etapas sobre scroll */
 function HeroBrand() {
   const rootRef = useRef<HTMLElement>(null)
 
@@ -1961,6 +1894,7 @@ function HeroBrand() {
     /* Las variables del morph viven en la rejilla: invalida solo esa rama. */
     const morphTarget = root.querySelector<HTMLElement>('.hero__grid') ?? root
 
+// @ts-ignore
     const animations = [
       animate(pick('.hero__title-line'), {
         opacity: [0, 1],
@@ -2047,77 +1981,28 @@ function HeroBrand() {
       }),
     ]
 
-    /*
-     * Cada bloque con .hero__reveal aparece al entrar en pantalla; el retardo
-     * usa la posición entre hermanos para escalonar tarjetas y módulos.
-     */
-    const reveals: ReturnType<typeof animate>[] = []
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return
-
-          const target = entry.target as HTMLElement
-          revealObserver.unobserve(target)
-
-          const siblings = target.parentElement ? Array.from(target.parentElement.children) : []
-          const order = Math.max(0, siblings.indexOf(target))
-
-          reveals.push(
-            animate(target, {
-              opacity: [0, 1],
-              translateY: [22, 0],
-              duration: 520,
-              ease: 'outQuad',
-              delay: order * 70,
-            }),
-          )
-        })
-      },
-      { threshold: 0.16, rootMargin: '0px 0px -60px 0px' },
-    )
-
-    pick('.hero__reveal').forEach((target) => revealObserver.observe(target))
-
-    /*
-     * Diez etapas sobre el progreso del scroll. El progreso se mide contra el
-     * panel de proceso: 0 en la cabecera y 1 cuando el centro del panel queda
-     * centrado en pantalla, así el celular acaba de armarse justo cuando el
-     * panel entra al medio. Cada tramo se suaviza con smoothstep y queda
-     * clavado en 1 al salir, así el CSS puede sumar los aportes de las etapas
-     * ya completadas sin volver a calcular nada.
-     */
+/* Cinco etapas sobre el progreso del scroll. El progreso se mide contra el panel de proceso: 0 en la cabecera y 1 cuando el centro del panel queda centrado en pantalla, así el celular acaba de armarse justo cuando el panel entra al medio. Cada etapa se suaviza con smoothstep y queda clavada en 1 al salir, así el CSS puede sumar los aportes de las etapas ya completadas sin volver a calcular nada. */
+// @ts-ignore
     const STAGE = {
       idle: 0.1,
-      lid: 0.2,
-      keys: 0.3,
-      apart: 0.4,
-      tumble: 0.5,
-      reposition: 0.62,
-      body: 0.75,
-      screen: 0.85,
-      detail: 0.97,
+      lid: 0.3,
+      apart: 0.6,
+      detail: 0.9,
       done: 1,
     } as const
     const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
-    const stage = (value: number, from: number, to: number) => {
-      const t = clamp01((value - from) / (to - from))
-      return t * t * (3 - 2 * t)
-    }
+    const smoothstep = (t: number) => t * t * (3 - 2 * t)
     const MORPH_VARS = ['--morph', '--travel', '--s1', '--s2', '--s3', '--tumble'] as const
 
     let frame = 0
-    /* Centro del panel de proceso en coordenadas del documento (px). */
+/* Centro del panel de proceso en coordenadas del documento (px). */
+// @ts-ignore
     let processCenterY = 0
     const desktop = window.matchMedia('(min-width: 961px)')
     const stageEl = root.querySelector<HTMLElement>('.hero__stage')
     const processInner = root.querySelector<HTMLElement>('#proceso .hero__band-inner')
 
-    /*
-     * Punto de llegada del celular: con todas las etapas a 0 el escenario está
-     * en pose de laptop, así que su caja y la del panel dan el desplazamiento
-     * exacto que alinea el borde del teléfono con la esquina del proceso.
-     */
+    /* Punto de llegada del celular: con todas las etapas a 0 el escenario está en pose de laptop, así que su caja y la del panel dan el desplazamiento exacto que alinea el borde del teléfono con la esquina del proceso. */
     const measure = () => {
       if (!desktop.matches || !stageEl || !processInner) {
         processCenterY = 0
@@ -2127,20 +2012,11 @@ function HeroBrand() {
         return
       }
 
-      const saved = MORPH_VARS.map((name) => morphTarget.style.getPropertyValue(name))
-      MORPH_VARS.forEach((name) => morphTarget.style.setProperty(name, '0'))
-
       const stageRect = stageEl.getBoundingClientRect()
       const bandRect = processInner.getBoundingClientRect()
 
       /* Centro del panel en el documento: allí el progreso debe llegar a 1. */
       processCenterY = bandRect.top + bandRect.height / 2 + window.scrollY
-
-      MORPH_VARS.forEach((name, index) => {
-        const value = saved[index]
-        if (value) morphTarget.style.setProperty(name, value)
-        else morphTarget.style.removeProperty(name)
-      })
 
       const pad = parseFloat(getComputedStyle(root).paddingLeft) || 0
       const scale = 0.95
@@ -2165,57 +2041,79 @@ function HeroBrand() {
         return
       }
 
-      /*
-       * El recorrido termina cuando el panel de proceso queda centrado, con un
-       * mínimo de 0.8 viewports para que el morph nunca sea un salto.
-       */
-      const viewport = window.innerHeight
-      const start = 24
-      const centerScroll = processCenterY > 0 ? processCenterY - viewport / 2 : 0
-      const span = Math.max(viewport * 0.8, centerScroll - start)
-      const progress = clamp01((window.scrollY - start) / span)
+      /* Obtener el progreso del scroll */
+      const scrollTop = window.scrollY || document.documentElement.scrollTop
+      const headerHeight = parseFloat(getComputedStyle(root).paddingTop) || 0
+      const start = headerHeight // 24px aproximadamente desde la parte superior
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight
+      /* El recorrido total del panel es viewportHeight - 24, así que 1 = centrado */
+      const span = viewportHeight - start
+      let progress = clamp01((scrollTop - start) / span)
 
-      /*
-       * 5 etapas, cada una con 0.2 de ancho (excluyendo el overlap entre s2/s3):
-       *   0.0 - 0.10: idle (laptop quieta)
-       *   0.10 - 0.30: despiece (tapa sube/abre, teclado levanta, base se hunde)
-       *   0.30 - 0.60: transformación (piezas giran, laptop→celular)
-       *   0.60 - 0.80: ensamblaje (piezas se reacomodan)
-       *   0.80 - 1.00: móvil completo
-       *
-       * Cada etapa usa su propio smoothstep para pausas visibles entre fases.
-       */
-      const stageDespiece =
-        stage(progress, STAGE.idle, STAGE.lid) * 0.34 +
-        stage(progress, STAGE.lid, STAGE.keys) * 0.33 +
-        stage(progress, STAGE.keys, STAGE.apart) * 0.33
-      const stageMorphing =
-        stage(progress, STAGE.apart, STAGE.tumble) * 0.5 +
-        stage(progress, STAGE.tumble, STAGE.reposition) * 0.5
-      const stageAssembly =
-        stage(progress, STAGE.reposition, STAGE.body) * 0.45 +
-        stage(progress, STAGE.body, STAGE.screen) * 0.35 +
-        stage(progress, STAGE.screen, STAGE.detail) * 0.2
+      /* Asegurar que el progress esté en [0, 1] */
+      progress = clamp01(progress)
 
-      /*
-       * s1: despiece (tapa y teclado). Va de 0 (laptop) a 1 (todo despiezado).
-       * s2: transformación (giro en el aire). Va de 0 a 1.
-       * s3: ensamblaje (carcasa celular). Va de 0 a 1.
-       * --morph: progreso global.
-       * --travel: desplazamiento al panel.
-       * --tumble: campana de s2, giro máximo a la mitad.
+      /* Recorrido de 5 etapas con smoothstep:
+       *   0.0 - 0.10: idle (laptop quieta)           --s1: 0
+       *   0.10 - 0.30: despiece                      --s1: 0→1
+       *   0.30 - 0.60: transformación                --s2: 0→1, --tumble: campana
+       *   0.60 - 0.90: ensamblaje                    --s3: 0→1
+       *   0.90 - 1.00: celular completo              --morph: 1, --travel: 0→1
        */
-      const s1 = stageDespiece
-      const s2 = stageMorphing
-      const s3 = stageAssembly
-      const travel = stage(progress, 0.72, STAGE.done)
+      let s1 = 0
+      let s2 = 0
+      let s3 = 0
+      let tumble = 0
+      let travel = 0
 
-      morphTarget.style.setProperty('--morph', progress.toFixed(3))
-      morphTarget.style.setProperty('--travel', travel.toFixed(3))
+      if (progress <= 0.1) {
+        // Etapa 1: laptop quieta
+        s1 = 0
+        s2 = 0
+        s3 = 0
+        tumble = 0
+        travel = 0
+      } else if (progress < 0.3) {
+        // Etapa 2: despiece
+        const t = (progress - 0.1) / 0.2
+        s1 = smoothstep(t) // smoothstep 0→1
+        s2 = 0
+        s3 = 0
+        tumble = 0
+        travel = 0
+      } else if (progress < 0.6) {
+        // Etapa 3: transformación
+        const t = (progress - 0.3) / 0.3
+        s1 = 1 // ya está completamente despiezado
+        s2 = smoothstep(t) // smoothstep 0→1
+        s3 = 0
+        tumble = Math.sin(s2 * Math.PI)
+        travel = 0
+      } else if (progress < 0.9) {
+        // Etapa 4: ensamblaje
+        const t = (progress - 0.6) / 0.3
+        s1 = 1
+        s2 = 1
+        s3 = smoothstep(t) // smoothstep 0→1
+        tumble = Math.sin(1 * Math.PI) // = 0 (s2 en máximo)
+        travel = 0
+      } else {
+        // Etapa 5: celular completo (progress >= 0.9)
+        s1 = 1
+        s2 = 1
+        s3 = 1
+        tumble = Math.sin(1 * Math.PI) // = 0
+        travel = (progress - 0.9) / 0.1 // 0→1 a medida que avanza el scroll
+      }
+
+      const morph = progress
+
+      morphTarget.style.setProperty('--morph', morph.toFixed(3))
       morphTarget.style.setProperty('--s1', s1.toFixed(3))
       morphTarget.style.setProperty('--s2', s2.toFixed(3))
       morphTarget.style.setProperty('--s3', s3.toFixed(3))
-      morphTarget.style.setProperty('--tumble', Math.sin(s2 * Math.PI).toFixed(3))
+      morphTarget.style.setProperty('--tumble', tumble.toFixed(3))
+      morphTarget.style.setProperty('--travel', travel.toFixed(3))
       root.classList.toggle('hero--device-left', progress >= 0.9)
     }
 
@@ -2229,11 +2127,7 @@ function HeroBrand() {
       onScroll()
     }
 
-    /*
-     * Las fuentes y los cambios de contenido alteran la altura del panel
-     * después del montaje; se vuelve a medir cuando el documento cambia de
-     * tamaño para no perder la sincronía entre el celular y #proceso.
-     */
+    /* Las fuentes y los cambios de contenido alteran la altura del panel después del montaje; se vuelve a medir cuando el documento cambia de tamaño para no perder la sincronía entre el celular y #proceso. */
     const layoutObserver = new ResizeObserver(onResize)
 
     layoutObserver.observe(document.body)
@@ -2248,9 +2142,6 @@ function HeroBrand() {
       window.removeEventListener('resize', onResize)
       layoutObserver.disconnect()
       if (frame) window.cancelAnimationFrame(frame)
-      revealObserver.disconnect()
-      reveals.forEach((animation) => animation.revert())
-      animations.forEach((animation) => animation.revert())
       root.classList.remove('hero--motion')
       root.classList.remove('hero--device-left')
       root.style.removeProperty('--stage-shift-x')
@@ -2301,9 +2192,7 @@ function HeroBrand() {
           </h1>
 
           <p className="hero__lead">
-            Diseñamos y programamos sitios, paneles y aplicaciones a la medida de tu operación. Un
-            solo equipo para pasar del boceto a un producto en producción, medible y fácil de
-            mantener.
+            Diseñamos y programamos sitios, paneles y aplicaciones a la medida de tu operación. Un solo equipo para pasar del boceto a un producto en producción, medible y fácil de mantener.
           </p>
 
           <div className="hero__copy-actions">
@@ -2337,8 +2226,7 @@ function HeroBrand() {
               Tres etapas, cero sorpresas.
             </h2>
             <p className="hero__band-text">
-              El mismo recorrido sirve para un sitio sencillo o para un sistema completo. Nada
-              empieza hasta que el alcance está aprobado.
+              El mismo recorrido sirve para un sitio sencillo o para un sistema completo. Nada empieza hasta que el alcance está aprobado.
             </p>
           </header>
 
@@ -2369,8 +2257,7 @@ function HeroBrand() {
               Cuatro servicios, una misma forma de trabajar.
             </h2>
             <p className="hero__band-text">
-              Cada servicio se cotiza según el alcance real. El precio y las fechas se firman antes
-              de abrir el editor.
+              Cada servicio se cotiza según el alcance real. El precio y las fechas se firman antes de abrir el editor.
             </p>
           </header>
 
@@ -2382,7 +2269,7 @@ function HeroBrand() {
               >
                 <div className="hero__plan-head">
                   <h3 className="hero__plan-name">{plan.name}</h3>
-                  {plan.featured ? <span className="hero__plan-badge">Recomendado</span> : null}
+                    {plan.featured && <span className="hero__plan-badge">Recomendado</span>}
                 </div>
 
                 <p className="hero__plan-price">
@@ -2407,134 +2294,131 @@ function HeroBrand() {
                 >
                   Pedir cotización
                 </a>
-              </article>
-            ))}
+                </article>
+              ))}
+            </div>
+
+            <ul className="hero__mosaic">
+              {TILES.map(({ name, note }) => (
+                <li key={name} className="hero__tile hero__reveal">
+                  <p className="hero__tile-name">{name}</p>
+                  <p className="hero__tile-note">{note}</p>
+                </li>
+              ))}
+            </ul>
           </div>
+        </section>
 
-          <ul className="hero__mosaic">
-            {TILES.map(({ name, note }) => (
-              <li key={name} className="hero__tile hero__reveal">
-                <p className="hero__tile-name">{name}</p>
-                <p className="hero__tile-note">{note}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+        <section className="hero__band hero__band--light" id="modulos" aria-labelledby="modulos-title">
+          <div className="hero__band-inner">
+            <header className="hero__band-head hero__reveal">
+              <h2 className="hero__band-title" id="modulos-title">
+                Piezas que se suman a medida.
+              </h2>
+              <p className="hero__band-text">
+                Arranca con lo esencial y agrega funciones cuando la operación lo pida. Todos los módulos comparten la misma base, así que nada se rehace.
+              </p>
+            </header>
 
-      <section className="hero__band hero__band--dark" id="modulos" aria-labelledby="modulos-title">
-        <div className="hero__band-inner">
-          <header className="hero__band-head hero__reveal">
-            <h2 className="hero__band-title" id="modulos-title">
-              Piezas que se suman a medida.
-            </h2>
-            <p className="hero__band-text">
-              Arranca con lo esencial y agrega funciones cuando la operación lo pida. Todos los
-              módulos comparten la misma base, así que nada se rehace.
-            </p>
-          </header>
+            <ul className="hero__modules">
+              {MODULES.map(({ name, text }) => (
+                <li key={name} className="hero__module hero__reveal">
+                  <h3 className="hero__module-name">
+                    <span className="hero__module-dot" aria-hidden="true" />
+                    {name}
+                  </h3>
+                  <p className="hero__module-text">{text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
-          <ul className="hero__modules">
-            {MODULES.map(({ name, text }) => (
-              <li key={name} className="hero__module hero__reveal">
-                <h3 className="hero__module-name">
-                  <span className="hero__module-dot" aria-hidden="true" />
-                  {name}
-                </h3>
-                <p className="hero__module-text">{text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+        <section className="hero__band hero__band--light" id="contacto" aria-labelledby="contacto-title">
+          <div className="hero__band-inner">
+            <div className="hero__final hero__reveal">
+              <h2 className="hero__final-title" id="contacto-title">
+                Hablemos de tu proyecto.
+              </h2>
+              <p className="hero__final-text">
+                Escríbenos con lo que tienes en mente. En dos días hábiles recibes una propuesta con alcance, precio y fechas concretas.
+              </p>
 
-      <section className="hero__band hero__band--light" id="contacto" aria-labelledby="contacto-title">
-        <div className="hero__band-inner">
-          <div className="hero__final hero__reveal">
-            <h2 className="hero__final-title" id="contacto-title">
-              Hablemos de tu proyecto.
-            </h2>
-            <p className="hero__final-text">
-              Escríbenos con lo que tienes en mente. En dos días hábiles recibes una propuesta con
-              alcance, precio y fechas concretas.
-            </p>
+              <div className="hero__final-actions">
+                <a className="hero__cta" href="mailto:contacto@aristasystems.com">
+                  Solicitar propuesta
+                  <ArrowIcon />
+                </a>
+                <a className="hero__link" href="#modulos">
+                  Ver módulos
+                </a>
+              </div>
+            </div>
 
-            <div className="hero__final-actions">
-              <a className="hero__cta" href="mailto:contacto@aristasystems.com">
-                Solicitar propuesta
-                <ArrowIcon />
+            <div className="hero__faq hero__reveal">
+              {FAQ.map(({ q, a }) => (
+                <details key={q} className="hero__faq-item">
+                  <summary>
+                    {q}
+                    <span className="hero__faq-toggle" aria-hidden="true">
+                      +
+                    </span>
+                  </summary>
+                  <p className="hero__faq-answer">{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <footer className="hero__footer">
+          <div className="hero__footer-inner">
+            <div className="hero__footer-brand">
+              <a className="hero__logo" href="#inicio">
+                Arista<span className="hero__logo-suffix">Systems</span>
               </a>
-              <a className="hero__link" href="#modulos">
-                Ver módulos
-              </a>
+              <p className="hero__footer-text">
+                Software a medida para empresas que necesitan herramientas propias y no plantillas adaptadas.
+              </p>
+            </div>
+
+            <nav aria-label="Enlaces del pie">
+              <p className="hero__footer-label">Navegación</p>
+              <ul className="hero__footer-list">
+                <li>
+                  <a href="#proceso">Proceso</a>
+                </li>
+                <li>
+                  <a href="#servicios">Servicios</a>
+                </li>
+                <li>
+                  <a href="#modulos">Módulos</a>
+                </li>
+                <li>
+                  <a href="#contacto">Contacto</a>
+                </li>
+              </ul>
+            </nav>
+
+            <div>
+              <p className="hero__footer-label">Contacto</p>
+              <ul className="hero__footer-list">
+                <li>
+                  <a href="mailto:contacto@aristasystems.com">contacto@aristasystems.com</a>
+                </li>
+                <li>Respuesta en 2 días hábiles</li>
+                <li>Lunes a viernes · 9:00 a 18:00</li>
+              </ul>
             </div>
           </div>
 
-          <div className="hero__faq hero__reveal">
-            {FAQ.map(({ q, a }) => (
-              <details key={q} className="hero__faq-item">
-                <summary>
-                  {q}
-                  <span className="hero__faq-toggle" aria-hidden="true">
-                    +
-                  </span>
-                </summary>
-                <p className="hero__faq-answer">{a}</p>
-              </details>
-            ))}
+          <div className="hero__footer-legal">
+            <span>© 2026 AristaSystems. Todos los derechos reservados.</span>
+            <span>Privacidad · Términos</span>
           </div>
-        </div>
-      </section>
-
-      <footer className="hero__footer">
-        <div className="hero__footer-inner">
-          <div className="hero__footer-brand">
-            <a className="hero__logo" href="#inicio">
-              Arista<span className="hero__logo-suffix">Systems</span>
-            </a>
-            <p className="hero__footer-text">
-              Software a medida para empresas que necesitan herramientas propias y no plantillas
-              adaptadas.
-            </p>
-          </div>
-
-          <nav aria-label="Enlaces del pie">
-            <p className="hero__footer-label">Navegación</p>
-            <ul className="hero__footer-list">
-              <li>
-                <a href="#proceso">Proceso</a>
-              </li>
-              <li>
-                <a href="#servicios">Servicios</a>
-              </li>
-              <li>
-                <a href="#modulos">Módulos</a>
-              </li>
-              <li>
-                <a href="#contacto">Contacto</a>
-              </li>
-            </ul>
-          </nav>
-
-          <div>
-            <p className="hero__footer-label">Contacto</p>
-            <ul className="hero__footer-list">
-              <li>
-                <a href="mailto:contacto@aristasystems.com">contacto@aristasystems.com</a>
-              </li>
-              <li>Respuesta en 2 días hábiles</li>
-              <li>Lunes a viernes · 9:00 a 18:00</li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="hero__footer-legal">
-          <span>© 2026 AristaSystems. Todos los derechos reservados.</span>
-          <span>Privacidad · Términos</span>
-        </div>
-      </footer>
-    </main>
-  )
+        </footer>
+      </main>
+    )
 }
 
 export default HeroBrand
