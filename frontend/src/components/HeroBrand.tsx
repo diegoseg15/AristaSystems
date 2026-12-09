@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useEffect } from 'react'
 import { animate, stagger } from 'animejs'
 
 const INDEX_MARKS = ['01', '02', '03', '04'] as const
@@ -266,7 +266,7 @@ const COMPONENT_CSS = `/* ---------- Página ---------- */
 .rig__lid-wrap {
   position: absolute;
   left: 50%;
-  /* Etapa 2: la tapa sube. Etapa 3: baja al centro del teléfono. */
+  /* Etapa 2: la tapa sube. Etapa 3: baja al centro del teléfono. Etapa 4-5: como pantalla de celular. */
   top: calc(37.5% - 7% * var(--s1) * (1 - var(--s2)) + 12.5% * var(--s2));
   z-index: 3;
   width: calc(var(--lap-lid-w) + var(--s2) * (var(--phone-w) - var(--lap-lid-w)));
@@ -332,7 +332,7 @@ const COMPONENT_CSS = `/* ---------- Página ---------- */
 .rig__deck-wrap {
   position: absolute;
   left: 50%;
-  /* Etapa 2: la base se hunde. Etapa 3: sube y crece hasta el cuerpo del teléfono. */
+  /* Etapa 2: la base se hunde. Etapa 3: sube y crece hasta el cuerpo del teléfono. Etapa 4-5: cuerpo del celular. */
   top: calc(72.5% + 4% * var(--s1) * (1 - var(--s2)) - 22.5% * var(--s2));
   z-index: 1;
   width: calc(var(--lap-deck-w) + var(--s2) * (var(--phone-body-w) - var(--lap-deck-w)));
@@ -556,6 +556,7 @@ const COMPONENT_CSS = `/* ---------- Página ---------- */
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+  min-width: 0;
   margin-top: 0.3rem;
 }
 
@@ -894,10 +895,6 @@ const COMPONENT_CSS = `/* ---------- Página ---------- */
   flex-direction: column;
   gap: 0.2rem;
   min-width: 0;
-}
-
-.sk-row__text .sk {
-  flex: none;
 }
 
 .sk-row__amount {
@@ -1321,56 +1318,6 @@ const COMPONENT_CSS = `/* ---------- Página ---------- */
   color: var(--brand-black);
 }
 
-.hero__faq {
-  width: 100%;
-  max-width: 54rem;
-  margin: clamp(2.5rem, 5vw, 4rem) auto 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.16);
-}
-
-.hero__faq-item {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.16);
-}
-
-.hero__faq-item summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.125rem 0;
-  font-size: 1rem;
-  font-weight: 500;
-  list-style: none;
-  cursor: pointer;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.hero__faq-item summary::-webkit-details-marker {
-  display: none;
-}
-
-.hero__faq-toggle {
-  flex: none;
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--brand-orange);
-  transition: transform 200ms var(--ease-out);
-}
-
-.hero__faq-item[open] .hero__faq-toggle {
-  transform: rotate(45deg);
-}
-
-.hero__faq-answer {
-  max-width: 68ch;
-  margin: 0 0 1.25rem;
-  font-size: 0.9375rem;
-  line-height: 1.65;
-  color: rgba(0, 0, 0, 0.66);
-}
-
 /* ---------- Pie ---------- */
 
 .hero__footer {
@@ -1435,7 +1382,6 @@ const COMPONENT_CSS = `/* ---------- Página ---------- */
   gap: 0.5rem 1.5rem;
   max-width: 78rem;
   margin: clamp(2rem, 4vw, 3rem) auto 0;
-  padding-top: 1rem;
   font-size: 0.75rem;
   color: rgba(249, 249, 249, 0.62);
 }
@@ -1894,111 +1840,14 @@ function HeroBrand() {
     /* Las variables del morph viven en la rejilla: invalida solo esa rama. */
     const morphTarget = root.querySelector<HTMLElement>('.hero__grid') ?? root
 
-// @ts-ignore
-    const animations = [
-      animate(pick('.hero__title-line'), {
-        opacity: [0, 1],
-        translateY: [28, 0],
-        duration: 400,
-        ease: 'outQuad',
-        delay: stagger(70, { start: 140 }),
-      }),
-      animate(pick('.hero__lead'), {
-        opacity: [0, 1],
-        translateY: [16, 0],
-        duration: 400,
-        ease: 'outQuad',
-        delay: 320,
-      }),
-      animate(pick('.hero__copy .hero__cta, .hero__copy .hero__link'), {
-        opacity: [0, 1],
-        translateY: [16, 0],
-        duration: 400,
-        ease: 'outQuad',
-        delay: stagger(60, { start: 380 }),
-      }),
-      animate(pick('.hero__index-item'), {
-        opacity: [0, 1],
-        translateX: [-10, 0],
-        duration: 400,
-        ease: 'outQuad',
-        delay: stagger(70, { start: 260 }),
-      }),
-      animate(pick('.hero__device'), {
-        opacity: [0, 1],
-        translateX: [40, 0],
-        duration: 700,
-        ease: 'outQuad',
-        delay: 160,
-      }),
-      animate(pick('.hero__socials'), {
-        opacity: [0, 1],
-        translateX: [12, 0],
-        duration: 400,
-        ease: 'outQuad',
-        delay: 560,
-      }),
-
-      /* La laptop se abre, la base entra y los skeletons respiran. */
-      animate(pick('.rig__lid'), {
-        rotateX: [-64, 0],
-        duration: 980,
-        ease: 'outQuint',
-        delay: 240,
-      }),
-      animate(pick('.rig__deck-wrap'), {
-        opacity: [0, 1],
-        duration: 720,
-        ease: 'outQuad',
-        delay: 180,
-      }),
-      animate(pick('.rig__deck'), {
-        translateY: [12, 0],
-        scaleX: [0.92, 1],
-        duration: 720,
-        ease: 'outQuad',
-        delay: 180,
-      }),
-      animate(pick('.rig__glow'), {
-        opacity: [0, 0.34],
-        duration: 800,
-        ease: 'outQuad',
-        delay: 760,
-      }),
-      animate(pick('.rig .sk'), {
-        opacity: [0.72, 1],
-        duration: 1500,
-        ease: 'inOutSine',
-        loop: true,
-        alternate: true,
-        delay: stagger(24, { start: 700 }),
-      }),
-      animate(pick('.sk-bar__fill'), {
-        scaleX: [0, 0.72],
-        duration: 1400,
-        ease: 'inOutQuad',
-        delay: 900,
-      }),
-    ]
-
-/* Cinco etapas sobre el progreso del scroll. El progreso se mide contra el panel de proceso: 0 en la cabecera y 1 cuando el centro del panel queda centrado en pantalla, así el celular acaba de armarse justo cuando el panel entra al medio. Cada etapa se suaviza con smoothstep y queda clavada en 1 al salir, así el CSS puede sumar los aportes de las etapas ya completadas sin volver a calcular nada. */
-// @ts-ignore
-    const STAGE = {
-      idle: 0.1,
-      lid: 0.3,
-      apart: 0.6,
-      detail: 0.9,
-      done: 1,
-    } as const
-    const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
-    const smoothstep = (t: number) => t * t * (3 - 2 * t)
     const MORPH_VARS = ['--morph', '--travel', '--s1', '--s2', '--s3', '--tumble'] as const
 
     let frame = 0
-/* Centro del panel de proceso en coordenadas del documento (px). */
-// @ts-ignore
+    /* Centro del panel de proceso en coordenadas del documento (px). */
     let processCenterY = 0
+
     const desktop = window.matchMedia('(min-width: 961px)')
+
     const stageEl = root.querySelector<HTMLElement>('.hero__stage')
     const processInner = root.querySelector<HTMLElement>('#proceso .hero__band-inner')
 
@@ -2053,7 +1902,7 @@ function HeroBrand() {
       /* Asegurar que el progress esté en [0, 1] */
       progress = clamp01(progress)
 
-      /* Recorrido de 5 etapas con smoothstep:
+      /* Cinco etapas con smoothstep:
        *   0.0 - 0.10: idle (laptop quieta)           --s1: 0
        *   0.10 - 0.30: despiece                      --s1: 0→1
        *   0.30 - 0.60: transformación                --s2: 0→1, --tumble: campana
@@ -2294,19 +2143,18 @@ function HeroBrand() {
                 >
                   Pedir cotización
                 </a>
-                </article>
               ))}
             </div>
-
-            <ul className="hero__mosaic">
-              {TILES.map(({ name, note }) => (
-                <li key={name} className="hero__tile hero__reveal">
-                  <p className="hero__tile-name">{name}</p>
-                  <p className="hero__tile-note">{note}</p>
-                </li>
-              ))}
-            </ul>
           </div>
+
+          <ul className="hero__mosaic">
+            {TILES.map(({ name, note }) => (
+              <li key={name} className="hero__tile hero__reveal">
+                <p className="hero__tile-name">{name}</p>
+                <p className="hero__tile-note">{note}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="hero__band hero__band--light" id="modulos" aria-labelledby="modulos-title">
@@ -2418,7 +2266,14 @@ function HeroBrand() {
           </div>
         </footer>
       </main>
-    )
+    </div>
+  )
 }
 
-export default HeroBrand
+function clamp01(value: number) {
+  return Math.min(1, Math.max(0, value))
+}
+
+function smoothstep(t: number) {
+  return t * t * (3 - 2 * t)
+}
